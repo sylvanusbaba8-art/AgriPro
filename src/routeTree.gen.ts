@@ -13,7 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAdministrationRouteImport } from './routes/_authenticated/administration'
 import { Route as AuthenticatedDossiersRouteImport } from './routes/_authenticated/dossiers'
+import { Route as AuthenticatedImportRouteImport } from './routes/_authenticated/import'
+import { Route as AuthenticatedRemboursementsRouteImport } from './routes/_authenticated/remboursements'
+import { Route as AuthenticatedRetardsRouteImport } from './routes/_authenticated/retards'
 import { Route as AuthenticatedTableauDeBordRouteImport } from './routes/_authenticated/tableau-de-bord'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,9 +39,31 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdministrationRoute =
+  AuthenticatedAdministrationRouteImport.update({
+    id: '/administration',
+    path: '/administration',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDossiersRoute = AuthenticatedDossiersRouteImport.update({
   id: '/dossiers',
   path: '/dossiers',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedImportRoute = AuthenticatedImportRouteImport.update({
+  id: '/import',
+  path: '/import',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRemboursementsRoute =
+  AuthenticatedRemboursementsRouteImport.update({
+    id: '/remboursements',
+    path: '/remboursements',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRetardsRoute = AuthenticatedRetardsRouteImport.update({
+  id: '/retards',
+  path: '/retards',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedTableauDeBordRoute =
@@ -51,14 +77,22 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/administration': typeof AuthenticatedAdministrationRoute
   '/dossiers': typeof AuthenticatedDossiersRoute
+  '/import': typeof AuthenticatedImportRoute
+  '/remboursements': typeof AuthenticatedRemboursementsRoute
+  '/retards': typeof AuthenticatedRetardsRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/administration': typeof AuthenticatedAdministrationRoute
   '/dossiers': typeof AuthenticatedDossiersRoute
+  '/import': typeof AuthenticatedImportRoute
+  '/remboursements': typeof AuthenticatedRemboursementsRoute
+  '/retards': typeof AuthenticatedRetardsRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
 }
 export interface FileRoutesById {
@@ -67,22 +101,47 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/administration': typeof AuthenticatedAdministrationRoute
   '/_authenticated/dossiers': typeof AuthenticatedDossiersRoute
+  '/_authenticated/import': typeof AuthenticatedImportRoute
+  '/_authenticated/remboursements': typeof AuthenticatedRemboursementsRoute
+  '/_authenticated/retards': typeof AuthenticatedRetardsRoute
   '/_authenticated/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/reset-password' | '/dossiers' | '/tableau-de-bord'
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/administration'
+    | '/dossiers'
+    | '/import'
+    | '/remboursements'
+    | '/retards'
+    | '/tableau-de-bord'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/reset-password' | '/dossiers' | '/tableau-de-bord'
+  to:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/administration'
+    | '/dossiers'
+    | '/import'
+    | '/remboursements'
+    | '/retards'
+    | '/tableau-de-bord'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/_authenticated/administration'
     | '/_authenticated/dossiers'
+    | '/_authenticated/import'
+    | '/_authenticated/remboursements'
+    | '/_authenticated/retards'
     | '/_authenticated/tableau-de-bord'
   fileRoutesById: FileRoutesById
 }
@@ -123,11 +182,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/administration': {
+      id: '/_authenticated/administration'
+      path: '/administration'
+      fullPath: '/administration'
+      preLoaderRoute: typeof AuthenticatedAdministrationRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dossiers': {
       id: '/_authenticated/dossiers'
       path: '/dossiers'
       fullPath: '/dossiers'
       preLoaderRoute: typeof AuthenticatedDossiersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/import': {
+      id: '/_authenticated/import'
+      path: '/import'
+      fullPath: '/import'
+      preLoaderRoute: typeof AuthenticatedImportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/remboursements': {
+      id: '/_authenticated/remboursements'
+      path: '/remboursements'
+      fullPath: '/remboursements'
+      preLoaderRoute: typeof AuthenticatedRemboursementsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/retards': {
+      id: '/_authenticated/retards'
+      path: '/retards'
+      fullPath: '/retards'
+      preLoaderRoute: typeof AuthenticatedRetardsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/tableau-de-bord': {
@@ -141,12 +228,20 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdministrationRoute: typeof AuthenticatedAdministrationRoute
   AuthenticatedDossiersRoute: typeof AuthenticatedDossiersRoute
+  AuthenticatedImportRoute: typeof AuthenticatedImportRoute
+  AuthenticatedRemboursementsRoute: typeof AuthenticatedRemboursementsRoute
+  AuthenticatedRetardsRoute: typeof AuthenticatedRetardsRoute
   AuthenticatedTableauDeBordRoute: typeof AuthenticatedTableauDeBordRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdministrationRoute: AuthenticatedAdministrationRoute,
   AuthenticatedDossiersRoute: AuthenticatedDossiersRoute,
+  AuthenticatedImportRoute: AuthenticatedImportRoute,
+  AuthenticatedRemboursementsRoute: AuthenticatedRemboursementsRoute,
+  AuthenticatedRetardsRoute: AuthenticatedRetardsRoute,
   AuthenticatedTableauDeBordRoute: AuthenticatedTableauDeBordRoute,
 }
 
