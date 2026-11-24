@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Data access goes through the browser client with RLS; per-agency access is enforced in the database (can_access_agence / can_manage_agence), so UI filters are convenience only.
+- Paid/remaining amounts and dossier status are maintained by database triggers on remboursements/dossiers; never write montant_paye from the app.
+- The overdue status is recomputed client-side from date_echeance (src/lib/finance.ts) because the stored status goes stale as days pass.

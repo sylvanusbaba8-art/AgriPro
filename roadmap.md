@@ -1,12 +1,12 @@
 # AgriRecouvrement Pro — roadmap
 
-- [ ] Base de données : agences, campagnes, profils, rôles, dossiers, suivis terrain, remboursements (+ règles d'accès)
-- [ ] Connexion / inscription (validation des rôles par le superviseur)
-- [ ] Thème sombre par défaut + mode clair, formatage FCFA
-- [ ] Tableau de bord (KPI, tableau par CC, export CSV)
-- [ ] Dossiers : recherche, filtres, création manuelle, fiche, suivi terrain, remboursement individuel
-- [ ] Import du portefeuille (CSV/Excel/collage)
-- [ ] Remboursements groupés avec prévisualisation
-- [ ] Vue En retard (tranches, filtres, export CSV/PDF)
-- [ ] Administration : utilisateurs (rôle + agence), agences, campagnes
-- [ ] Tests des règles de calcul
+- [x] Base de données : agences, campagnes, profils, rôles, dossiers, suivis terrain, remboursements (+ règles d'accès)
+- [x] Connexion / inscription (validation des rôles par le superviseur)
+- [x] Thème sombre par défaut + mode clair, formatage FCFA
+- [x] Tableau de bord (KPI, tableau par CC, export CSV)
+- [x] Dossiers : recherche, filtres, création manuelle, fiche, suivi terrain, remboursement individuel
+- [x] Tests des règles de calcul
+- [ ] Import du portefeuille (CSV/Excel/collage) — page vide, logique de lecture prête (src/lib/spreadsheet.ts, parse.ts)
+- [ ] Remboursements groupés avec prévisualisation — page vide, logique de correspondance prête et testée (src/lib/matching.ts)
+- [ ] Vue En retard (tranches, filtres, export CSV/PDF) — page vide, calculs et exports prêts
+- [ ] Administration : utilisateurs (rôle + agence), agences, campagnes — page vide (création de campagne déjà possible)

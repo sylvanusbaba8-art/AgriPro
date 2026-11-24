@@ -125,7 +125,7 @@ function PaymentForm({ d, onDone }: { d: Dossier; onDone: () => void }) {
   );
 }
 
-function SuiviForm({ d, last, onDone }: { d: Dossier; last?: Suivi; onDone: () => void }) {
+function SuiviForm({ d, last, onDone }: { d: Dossier; last?: Suivi | undefined; onDone: () => void }) {
   const [f, setF] = useState({
     effectue: true,
     date: todayISO(),

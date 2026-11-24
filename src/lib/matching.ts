@@ -22,12 +22,12 @@ export interface PaymentLine {
 export interface MatchResult<D extends MatchableDossier = MatchableDossier> {
   line: PaymentLine;
   status: MatchStatus;
-  message?: string;
-  dossier?: D;
-  candidates?: D[];
-  ancienReste?: number;
-  nouveauReste?: number;
-  depasse?: boolean;
+  message?: string | undefined;
+  dossier?: D | undefined;
+  candidates?: D[] | undefined;
+  ancienReste?: number | undefined;
+  nouveauReste?: number | undefined;
+  depasse?: boolean | undefined;
 }
 
 /**

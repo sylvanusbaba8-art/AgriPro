@@ -12,7 +12,7 @@ export function ScopeBar() {
 
   return (
     <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-      <Select value={campagneId ?? undefined} onValueChange={setCampagneId}>
+      <Select value={campagneId ?? ""} onValueChange={setCampagneId}>
         <SelectTrigger className="col-span-2 h-10 bg-card sm:w-56" aria-label="Campagne">
           <SelectValue placeholder="Campagne" />
         </SelectTrigger>
