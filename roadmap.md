@@ -7,6 +7,6 @@
 - [x] Dossiers : recherche, filtres, création manuelle, fiche, suivi terrain, remboursement individuel
 - [x] Tests des règles de calcul
 - [ ] Import du portefeuille (CSV/Excel/collage) — page vide, logique de lecture prête (src/lib/spreadsheet.ts, parse.ts)
-- [ ] Remboursements groupés avec prévisualisation — page vide, logique de correspondance prête et testée (src/lib/matching.ts)
+- [ ] Remboursements groupés : fichier/collage, vérification des correspondances, confirmation par ligne et enregistrement dans l'historique
 - [ ] Vue En retard (tranches, filtres, export CSV/PDF) — page vide, calculs et exports prêts
 - [ ] Administration : utilisateurs (rôle + agence), agences, campagnes — page vide (création de campagne déjà possible)
