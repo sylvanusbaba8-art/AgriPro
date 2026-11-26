@@ -17,6 +17,7 @@ export interface PaymentLine {
   identifiant: string;
   montant: number | null;
   date: string | null;
+  validationError?: string;
 }
 
 export interface MatchResult<D extends MatchableDossier = MatchableDossier> {
@@ -37,6 +38,7 @@ export interface MatchResult<D extends MatchableDossier = MatchableDossier> {
 export function matchPayments<D extends MatchableDossier>(
   lines: PaymentLine[],
   dossiers: D[],
+  confirmedRecords?: ReadonlySet<number>,
 ): MatchResult<D>[] {
   const byCode = new Map<string, D>();
   const byName = new Map<string, D[]>();
@@ -48,10 +50,13 @@ export function matchPayments<D extends MatchableDossier>(
   const running = new Map<string, number>();
 
   return lines.map((line) => {
+    if (line.validationError) {
+      return { line, status: "invalide", message: line.validationError };
+    }
     if (!line.identifiant.trim()) {
       return { line, status: "invalide", message: "Client ou code manquant" };
     }
-    if (line.montant == null || line.montant <= 0) {
+    if (line.montant == null || !Number.isFinite(line.montant) || line.montant <= 0) {
       return { line, status: "invalide", message: "Montant invalide" };
     }
     const key = normalizeText(line.identifiant);
@@ -74,7 +79,7 @@ export function matchPayments<D extends MatchableDossier>(
     const dejaPaye = running.get(dossier.id) ?? Number(dossier.montant_paye);
     const ancienReste = computeReste(Number(dossier.montant_total), dejaPaye);
     const nouveauPaye = dejaPaye + line.montant;
-    running.set(dossier.id, nouveauPaye);
+    if (!confirmedRecords || confirmedRecords.has(line.record)) running.set(dossier.id, nouveauPaye);
     const nouveauReste = computeReste(Number(dossier.montant_total), nouveauPaye);
     return {
       line,

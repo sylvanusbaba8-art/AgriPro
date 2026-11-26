@@ -33,3 +33,4 @@ use the editor.
 - Data access goes through the browser client with RLS; per-agency access is enforced in the database (can_access_agence / can_manage_agence), so UI filters are convenience only.
 - Paid/remaining amounts and dossier status are maintained by database triggers on remboursements/dossiers; never write montant_paye from the app.
 - The overdue status is recomputed client-side from date_echeance (src/lib/finance.ts) because the stored status goes stale as days pass.
+- Bulk payments reuse the shared parsers and matcher; only confirmed rows accumulate in previews, and one atomic reimbursement insert updates balances through database triggers to avoid partial batches.
