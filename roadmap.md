@@ -1,5 +1,7 @@
 # AgriRecouvrement Pro — roadmap
 
+- [ ] Téléphones multiples : chaîne brute unique, rôles automatiques, liens d’appel séparés, type Individuel/Groupement à la création et dans les filtres ; tests et vérification connectée
+
 - [x] Base de données : agences, campagnes, profils, rôles, dossiers, suivis terrain, remboursements (+ règles d'accès)
 - [x] Connexion / inscription (validation des rôles par le superviseur)
 - [x] Thème sombre par défaut + mode clair, formatage FCFA
