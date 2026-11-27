@@ -1,7 +1,19 @@
+import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Hourglass } from "lucide-react";
+import { Download, FileText, Hourglass, Phone, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
 
+import { DossierSheet } from "@/components/app/DossierSheet";
 import { EmptyState, PageHeader } from "@/components/app/PageHeader";
+import { RetardBadge } from "@/components/app/StatusBadge";
+import { StockSummary } from "@/components/app/StockSummary";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useDossiers, type Dossier } from "@/hooks/use-dossiers";
+import { useScope } from "@/hooks/use-scope";
+import { downloadCSV, downloadPDF, type ExportColumn } from "@/lib/export";
+import { selectOverdue, trancheRetard, TRANCHE_LABELS, type Tranche } from "@/lib/finance";
+import { formatDate, formatFCFA, formatNumber, telHref } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/retards")({
   head: () => ({
@@ -17,13 +29,118 @@ export const Route = createFileRoute("/_authenticated/retards")({
   component: Page,
 });
 
+const COLUMNS: ExportColumn<Dossier>[] = [
+  { header: "Code dossier", value: (d) => d.code_dossier },
+  { header: "Nom client", value: (d) => d.nom_client },
+  { header: "Téléphone", value: (d) => d.telephone ?? "" },
+  { header: "Agence", value: (d) => d.agence_nom },
+  { header: "Chargé de crédit", value: (d) => d.charge_de_credit || "Non assigné" },
+  { header: "Échéance", value: (d) => formatDate(d.date_echeance) },
+  { header: "Jours de retard", value: (d) => d.joursRetard },
+  { header: "Tranche", value: (d) => {
+    const t = trancheRetard(d.joursRetard);
+    return t ? TRANCHE_LABELS[t] : "";
+  } },
+  { header: "Reste dû (FCFA)", value: (d) => d.reste_a_payer },
+  { header: "Dernier suivi", value: (d) => d.suivi_effectue ? formatDate(d.suivi_date_visite) : "Suivi terrain à faire" },
+  { header: "Sacs maïs", value: (d) => d.suivi_effectue ? d.suivi_sacs_mais ?? 0 : "" },
+  { header: "Sacs soja", value: (d) => d.suivi_effectue ? d.suivi_sacs_soja ?? 0 : "" },
+  { header: "Autres produits", value: (d) => d.suivi_autres_produits ?? "" },
+  { header: "Quantité autres", value: (d) => d.suivi_quantite_autres ?? "" },
+  { header: "Observations", value: (d) => d.suivi_observations ?? "" },
+];
+
 function Page() {
+  const { dossiers, today, isLoading, isError, refetch } = useDossiers();
+  const { campagne, agenceId, agences, cc } = useScope();
+  const [tranche, setTranche] = useState<Tranche | "all">("all");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [limit, setLimit] = useState(60);
+  const [exporting, setExporting] = useState(false);
+  const list = useMemo(() => selectOverdue(dossiers, today, tranche), [dossiers, today, tranche]);
+  const total = list.reduce((sum, d) => sum + d.reste_a_payer, 0);
+  const selected = dossiers.find((d) => d.id === selectedId) ?? null;
+  const subtitle = [campagne?.nom ?? "", `Au ${formatDate(today)}`,
+    agenceId === "all" ? "Toutes les agences" : agences.find((a) => a.id === agenceId)?.nom ?? "",
+    cc === "all" ? "Tous les CC" : cc, tranche === "all" ? "Toutes les tranches" : TRANCHE_LABELS[tranche],
+    `${formatNumber(list.length)} dossiers · ${formatFCFA(total)}`].filter(Boolean).join(" · ");
+
+  async function exportPDF() {
+    setExporting(true);
+    try {
+      await downloadPDF("Clients en retard — AgriRecouvrement Pro", subtitle, list, COLUMNS, `clients-en-retard-${today}.pdf`);
+    } catch {
+      toast.error("Impossible de générer le PDF. Réessayez.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
   return (
     <div>
-      <PageHeader title="Clients en retard" subtitle="Dossiers échus avec reste à payer, triés par jours de retard." />
-      <EmptyState icon={<Hourglass />} title="Module en cours de construction">
-        Cette page sera terminée lors de la prochaine étape.
-      </EmptyState>
+      <PageHeader title="Clients en retard"
+        subtitle={`${formatNumber(list.length)} dossier(s) · Reste dû : ${formatFCFA(total)}`}
+        actions={<>
+          <Button variant="outline" disabled={isLoading || isError || !list.length}
+            onClick={() => downloadCSV(list, COLUMNS, `clients-en-retard-${today}.csv`)}><Download /> Export CSV</Button>
+          <Button variant="outline" disabled={isLoading || isError || !list.length || exporting}
+            onClick={() => void exportPDF()}><FileText /> {exporting ? "Génération…" : "Export PDF"}</Button>
+        </>} />
+
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <Select value={tranche} onValueChange={(value) => {
+          if (value === "all" || value === "1-15" || value === "16-30" || value === "30+") {
+            setTranche(value);
+            setLimit(60);
+          }
+        }}>
+          <SelectTrigger className="h-10 w-full bg-card sm:w-52" aria-label="Tranche de retard"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Toutes les tranches</SelectItem>
+            {Object.entries(TRANCHE_LABELS).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <span className="text-xs text-muted-foreground">Retard décroissant · Au {formatDate(today)}</span>
+      </div>
+
+      {isLoading ? <div className="py-16 text-center text-sm text-muted-foreground" role="status">Chargement…</div>
+        : isError ? <EmptyState icon={<Hourglass />} title="Impossible de charger les dossiers">
+          <Button className="mt-3" variant="outline" onClick={() => void refetch()}><RefreshCw /> Réessayer</Button>
+        </EmptyState>
+        : !list.length ? <EmptyState icon={<Hourglass />} title="Aucun dossier en retard" />
+        : <>
+          <div className="hidden grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)] gap-4 border-b pb-3 text-xs font-semibold text-muted-foreground lg:grid">
+            <span>Client / agence / chargé de crédit</span><span>Échéance / retard</span><span>Reste dû</span><span>Dernier suivi terrain</span>
+          </div>
+          <ul className="divide-y border-b">
+            {list.slice(0, limit).map((d) => {
+              const href = telHref(d.telephone);
+              return <li key={d.id} className="grid min-w-0 gap-3 py-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-4">
+                <div className="min-w-0 space-y-1">
+                  <Button variant="link" className="h-auto max-w-full justify-start whitespace-normal p-0 text-left font-display text-base font-bold" onClick={() => setSelectedId(d.id)}>{d.nom_client}</Button>
+                  <div className="break-words text-xs text-muted-foreground">{d.code_dossier} · {d.agence_nom}</div>
+                  <div className="break-words text-xs text-muted-foreground">{d.charge_de_credit || "Non assigné"}</div>
+                  {href ? <a href={href} className="inline-flex max-w-full items-center gap-1.5 break-all text-sm text-primary hover:underline"><Phone className="size-3.5 shrink-0" />{d.telephone}</a>
+                    : <div className="text-xs text-muted-foreground">Téléphone non renseigné</div>}
+                </div>
+                <div className="space-y-2">
+                  <div className="text-xs text-muted-foreground">Échéance : {formatDate(d.date_echeance)}</div>
+                  <RetardBadge jours={d.joursRetard} />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs text-muted-foreground lg:hidden">Reste dû</div>
+                  <strong className="break-words text-base num">{formatFCFA(d.reste_a_payer)}</strong>
+                </div>
+                <div className="min-w-0 space-y-2 break-words">
+                  <StockSummary d={d} />
+                  {d.suivi_observations ? <p className="whitespace-pre-wrap text-xs text-muted-foreground">{d.suivi_observations}</p> : null}
+                </div>
+              </li>;
+            })}
+          </ul>
+          {list.length > limit ? <div className="mt-4 text-center"><Button variant="outline" onClick={() => setLimit((value) => value + 60)}>Afficher plus ({formatNumber(list.length - limit)} restants)</Button></div> : null}
+        </>}
+      <DossierSheet d={selected} onOpenChange={(open) => { if (!open) setSelectedId(null); }} />
     </div>
   );
 }

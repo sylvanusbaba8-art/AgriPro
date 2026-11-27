@@ -43,6 +43,18 @@ export function trancheRetard(jours: number): Tranche | null {
   return "30+";
 }
 
+/** Filter before sorting; never trust the stored status for overdue selection. */
+export function selectOverdue<T extends { reste_a_payer: number; date_echeance: string }>(
+  dossiers: T[],
+  today: string,
+  tranche: Tranche | "all" = "all",
+): T[] {
+  return dossiers
+    .filter((d) => effectiveStatut(d, today) === "EN_RETARD" &&
+      (tranche === "all" || trancheRetard(joursRetard(d.date_echeance, d.reste_a_payer, today)) === tranche))
+    .sort((a, b) => joursRetard(b.date_echeance, b.reste_a_payer, today) - joursRetard(a.date_echeance, a.reste_a_payer, today));
+}
+
 export interface Kpis {
   totalAttendu: number;
   totalRecouvre: number;

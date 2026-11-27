@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeKpis, computeReste, effectiveStatut, joursRetard, trancheRetard } from "@/lib/finance";
+import { computeKpis, computeReste, effectiveStatut, joursRetard, selectOverdue, trancheRetard } from "@/lib/finance";
 import { formatFCFA } from "@/lib/format";
 import { matchPayments } from "@/lib/matching";
 import { parseAmount, parseDate } from "@/lib/parse";
@@ -35,6 +35,43 @@ describe("règles de recouvrement", () => {
     expect(trancheRetard(30)).toBe("16-30");
     expect(trancheRetard(31)).toBe("30+");
     expect(trancheRetard(0)).toBeNull();
+  });
+
+  it("la vue en retard exclut les soldés et les échéances non dépassées, indépendamment du statut stocké", () => {
+    const rows = [
+      { id: "retard", reste_a_payer: 150000, date_echeance: "2026-11-26", statut: "EN_COURS" },
+      { id: "solde", reste_a_payer: 0, date_echeance: "2026-10-01", statut: "EN_RETARD" },
+      { id: "aujourdhui", reste_a_payer: 50000, date_echeance: "2026-11-27", statut: "EN_RETARD" },
+      { id: "futur", reste_a_payer: 50000, date_echeance: "2026-12-01", statut: "EN_RETARD" },
+    ];
+    expect(selectOverdue(rows, "2026-11-27").map((d) => d.id)).toEqual(["retard"]);
+  });
+
+  it("trie les dossiers du plus grand retard au plus récent sans modifier la source", () => {
+    const rows = [
+      { id: "recent", reste_a_payer: 100, date_echeance: "2026-11-26" },
+      { id: "ancien", reste_a_payer: 100, date_echeance: "2026-10-01" },
+      { id: "moyen", reste_a_payer: 100, date_echeance: "2026-11-01" },
+    ];
+    expect(selectOverdue(rows, "2026-11-27").map((d) => d.id)).toEqual(["ancien", "moyen", "recent"]);
+    expect(rows.map((d) => d.id)).toEqual(["recent", "ancien", "moyen"]);
+  });
+
+  it.each([
+    ["1-15", [1, 15]],
+    ["16-30", [16, 30]],
+    ["30+", [31, 57]],
+  ] as const)("filtre la tranche %s aux bornes exactes", (tranche, expected) => {
+    const rows = [
+      { reste_a_payer: 100, date_echeance: "2026-11-26" },
+      { reste_a_payer: 100, date_echeance: "2026-11-12" },
+      { reste_a_payer: 100, date_echeance: "2026-11-11" },
+      { reste_a_payer: 100, date_echeance: "2026-10-28" },
+      { reste_a_payer: 100, date_echeance: "2026-10-27" },
+      { reste_a_payer: 100, date_echeance: "2026-10-01" },
+    ];
+    expect(selectOverdue(rows, "2026-11-27", tranche).map((d) => joursRetard(d.date_echeance, d.reste_a_payer, "2026-11-27")))
+      .toEqual([...expected].reverse());
   });
 
   it("PAR = somme des restes des dossiers en retard", () => {

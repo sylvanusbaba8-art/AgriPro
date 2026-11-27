@@ -8,5 +8,5 @@
 - [x] Tests des règles de calcul
 - [ ] Import du portefeuille (CSV/Excel/collage) — page vide, logique de lecture prête (src/lib/spreadsheet.ts, parse.ts)
 - [x] Remboursements groupés : fichier/collage, vérification des correspondances, confirmation par ligne et enregistrement dans l'historique — tests automatisés et essai connecté réalisés
-- [ ] Vue En retard (tranches, filtres, export CSV/PDF) — page vide, calculs et exports prêts
+- [x] Vue En retard : dossiers échus non soldés, tri décroissant, tranches, filtres agence/CC, téléphone, suivi et exports CSV/PDF — tests et vérification connectée sur ordinateur/téléphone réalisés
 - [ ] Administration : utilisateurs (rôle + agence), agences, campagnes — page vide (création de campagne déjà possible)
