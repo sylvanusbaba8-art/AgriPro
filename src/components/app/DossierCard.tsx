@@ -1,13 +1,13 @@
-import { Phone, User } from "lucide-react";
+import { User } from "lucide-react";
 
 import type { Dossier } from "@/hooks/use-dossiers";
-import { formatDate, formatFCFA, telHref } from "@/lib/format";
+import { formatDate, formatFCFA } from "@/lib/format";
+import { PhoneContacts } from "./PhoneContacts";
 import { RetardBadge, StatutBadge } from "./StatusBadge";
 import { StockSummary } from "./StockSummary";
 
 export function DossierCard({ d, onOpen }: { d: Dossier; onOpen: () => void }) {
   const pct = d.montant_total > 0 ? Math.min(100, (d.montant_paye / d.montant_total) * 100) : 0;
-  const href = telHref(d.telephone);
   return (
     <div className="animate-rise rounded-xl border bg-card shadow-card transition-colors hover:border-primary/40">
       <button type="button" onClick={onOpen} className="block w-full p-4 text-left">
@@ -39,18 +39,14 @@ export function DossierCard({ d, onOpen }: { d: Dossier; onOpen: () => void }) {
           <StockSummary d={d} compact />
         </div>
       </button>
-      <div className="flex items-center justify-between gap-2 border-t px-4 py-2 text-xs text-muted-foreground">
+      <div className="space-y-2 border-t px-4 py-2 text-xs text-muted-foreground">
         <span className="inline-flex min-w-0 items-center gap-1 truncate">
           <User className="size-3.5 shrink-0" />
           <span className="truncate">
             {d.charge_de_credit || "Non assigné"} · {d.agence_nom}
           </span>
         </span>
-        {href ? (
-          <a href={href} className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 font-medium text-primary hover:bg-accent">
-            <Phone className="size-3.5" /> {d.telephone}
-          </a>
-        ) : null}
+        <PhoneContacts d={d} />
       </div>
     </div>
   );

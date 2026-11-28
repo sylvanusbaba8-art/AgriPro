@@ -20,6 +20,7 @@ export interface DossierVue {
   campagne_id: string;
   nom_client: string;
   telephone: string | null;
+  type_dossier?: "INDIVIDUEL" | "GROUPEMENT" | null;
   agence_id: string;
   agence_nom: string;
   charge_de_credit: string;

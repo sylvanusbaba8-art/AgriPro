@@ -12,6 +12,8 @@ import { useDossiers } from "@/hooks/use-dossiers";
 import { formatNumber } from "@/lib/format";
 import { normalizeText } from "@/lib/parse";
 import { cn } from "@/lib/utils";
+import { filterDossierType, type DossierType } from "@/lib/contacts";
+import { DossierTypeFilter } from "@/components/app/DossierTypeFilter";
 
 export const Route = createFileRoute("/_authenticated/dossiers")({
   head: () => ({
@@ -41,6 +43,7 @@ const PAGE = 60;
 function DossiersPage() {
   const { dossiers, isLoading } = useDossiers();
   const [q, setQ] = useState("");
+  const [type, setType] = useState<DossierType | "all">("all");
   const [filtre, setFiltre] = useState<Filtre>("tous");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [limit, setLimit] = useState(PAGE);
@@ -56,12 +59,12 @@ function DossiersPage() {
 
   const list = useMemo(() => {
     const nq = normalizeText(q);
-    return dossiers.filter((d) => {
+    return filterDossierType(dossiers, type).filter((d) => {
       if (filtre === "suivi" ? d.suivi_effectue : filtre !== "tous" && d.statutEffectif !== filtre) return false;
       if (!nq) return true;
       return normalizeText(d.nom_client).includes(nq) || normalizeText(d.code_dossier).includes(nq) || (d.telephone ?? "").includes(q.trim());
     });
-  }, [dossiers, q, filtre]);
+  }, [dossiers, q, filtre, type]);
 
   const selected = dossiers.find((d) => d.id === selectedId) ?? null;
 
@@ -121,6 +124,7 @@ function DossiersPage() {
             </button>
           ))}
         </div>
+        <DossierTypeFilter value={type} onChange={(v) => { setType(v); setLimit(PAGE); }} />
       </div>
 
       {isLoading ? (

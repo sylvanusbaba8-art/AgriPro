@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Download, FileText, Hourglass, Phone, RefreshCw } from "lucide-react";
+import { Download, FileText, Hourglass, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
 import { DossierSheet } from "@/components/app/DossierSheet";
@@ -13,7 +13,10 @@ import { useDossiers, type Dossier } from "@/hooks/use-dossiers";
 import { useScope } from "@/hooks/use-scope";
 import { downloadCSV, downloadPDF, type ExportColumn } from "@/lib/export";
 import { selectOverdue, trancheRetard, TRANCHE_LABELS, type Tranche } from "@/lib/finance";
-import { formatDate, formatFCFA, formatNumber, telHref } from "@/lib/format";
+import { formatDate, formatFCFA, formatNumber } from "@/lib/format";
+import { filterDossierType, type DossierType } from "@/lib/contacts";
+import { PhoneContacts } from "@/components/app/PhoneContacts";
+import { DossierTypeFilter } from "@/components/app/DossierTypeFilter";
 
 export const Route = createFileRoute("/_authenticated/retards")({
   head: () => ({
@@ -54,15 +57,17 @@ function Page() {
   const { dossiers, today, isLoading, isError, refetch } = useDossiers();
   const { campagne, agenceId, agences, cc } = useScope();
   const [tranche, setTranche] = useState<Tranche | "all">("all");
+  const [type, setType] = useState<DossierType | "all">("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [limit, setLimit] = useState(60);
   const [exporting, setExporting] = useState(false);
-  const list = useMemo(() => selectOverdue(dossiers, today, tranche), [dossiers, today, tranche]);
+  const list = useMemo(() => filterDossierType(selectOverdue(dossiers, today, tranche), type), [dossiers, today, tranche, type]);
   const total = list.reduce((sum, d) => sum + d.reste_a_payer, 0);
   const selected = dossiers.find((d) => d.id === selectedId) ?? null;
   const subtitle = [campagne?.nom ?? "", `Au ${formatDate(today)}`,
     agenceId === "all" ? "Toutes les agences" : agences.find((a) => a.id === agenceId)?.nom ?? "",
     cc === "all" ? "Tous les CC" : cc, tranche === "all" ? "Toutes les tranches" : TRANCHE_LABELS[tranche],
+    type === "all" ? "Tous les types" : type === "GROUPEMENT" ? "Groupement" : "Individuel",
     `${formatNumber(list.length)} dossiers · ${formatFCFA(total)}`].filter(Boolean).join(" · ");
 
   async function exportPDF() {
@@ -100,6 +105,7 @@ function Page() {
             {Object.entries(TRANCHE_LABELS).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
           </SelectContent>
         </Select>
+        <DossierTypeFilter value={type} onChange={(v) => { setType(v); setLimit(60); }} />
         <span className="text-xs text-muted-foreground">Retard décroissant · Au {formatDate(today)}</span>
       </div>
 
@@ -114,14 +120,12 @@ function Page() {
           </div>
           <ul className="divide-y border-b">
             {list.slice(0, limit).map((d) => {
-              const href = telHref(d.telephone);
               return <li key={d.id} className="grid min-w-0 gap-3 py-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-4">
                 <div className="min-w-0 space-y-1">
                   <Button variant="link" className="h-auto max-w-full justify-start whitespace-normal p-0 text-left font-display text-base font-bold" onClick={() => setSelectedId(d.id)}>{d.nom_client}</Button>
                   <div className="break-words text-xs text-muted-foreground">{d.code_dossier} · {d.agence_nom}</div>
                   <div className="break-words text-xs text-muted-foreground">{d.charge_de_credit || "Non assigné"}</div>
-                  {href ? <a href={href} className="inline-flex max-w-full items-center gap-1.5 break-all text-sm text-primary hover:underline"><Phone className="size-3.5 shrink-0" />{d.telephone}</a>
-                    : <div className="text-xs text-muted-foreground">Téléphone non renseigné</div>}
+                  <PhoneContacts d={d} />
                 </div>
                 <div className="space-y-2">
                   <div className="text-xs text-muted-foreground">Échéance : {formatDate(d.date_echeance)}</div>

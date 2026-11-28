@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Banknote, ClipboardCheck, History, Pencil, Phone, Trash2 } from "lucide-react";
+import { Banknote, ClipboardCheck, History, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,9 @@ import { useAuth } from "@/hooks/use-auth";
 import type { Dossier } from "@/hooks/use-dossiers";
 import { supabase } from "@/integrations/supabase/client";
 import { computeReste } from "@/lib/finance";
-import { formatDate, formatFCFA, formatNumber, telHref, todayISO } from "@/lib/format";
+import { formatDate, formatFCFA, formatNumber, todayISO } from "@/lib/format";
+import { dossierType } from "@/lib/contacts";
+import { PhoneContacts } from "./PhoneContacts";
 import { parseAmount } from "@/lib/parse";
 import { DossierFormDialog } from "./DossierFormDialog";
 import { RetardBadge, StatutBadge } from "./StatusBadge";
@@ -57,9 +59,10 @@ function useHistory(dossierId: string | undefined) {
     queryKey: ["history", dossierId],
     enabled: !!dossierId,
     queryFn: async () => {
+      if (!dossierId) throw new Error("Dossier requis");
       const [r, s] = await Promise.all([
-        supabase.from("remboursements").select("id, montant, date_paiement, mode_saisie, reference_lot").eq("dossier_id", dossierId!).order("date_paiement", { ascending: false }),
-        supabase.from("suivis_terrain").select("*").eq("dossier_id", dossierId!).order("created_at", { ascending: false }),
+        supabase.from("remboursements").select("id, montant, date_paiement, mode_saisie, reference_lot").eq("dossier_id", dossierId).order("date_paiement", { ascending: false }),
+        supabase.from("suivis_terrain").select("*").eq("dossier_id", dossierId).order("created_at", { ascending: false }),
       ]);
       if (r.error) throw r.error;
       if (s.error) throw s.error;
@@ -252,8 +255,6 @@ export function DossierSheet({ d, onOpenChange }: { d: Dossier | null; onOpenCha
     void qc.invalidateQueries({ queryKey: ["dossiers"] });
   }
 
-  const href = telHref(d?.telephone);
-
   return (
     <Sheet open={!!d} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-full overflow-y-auto p-0 sm:max-w-lg">
@@ -267,6 +268,7 @@ export function DossierSheet({ d, onOpenChange }: { d: Dossier | null; onOpenCha
               <SheetTitle className="font-display text-2xl font-extrabold">{d.nom_client}</SheetTitle>
               <SheetDescription>
                 {d.code_dossier} · {d.agence_nom} · CC : {d.charge_de_credit || "non assigné"}
+                {" · "}{dossierType(d) === "GROUPEMENT" ? "Groupement" : "Individuel"}
               </SheetDescription>
               <div className="grid grid-cols-3 gap-2 pt-2 text-center">
                 <div className="rounded-lg bg-card p-2">
@@ -284,22 +286,16 @@ export function DossierSheet({ d, onOpenChange }: { d: Dossier | null; onOpenCha
               </div>
               <div className="flex flex-wrap items-center gap-2 pt-2 text-xs text-muted-foreground">
                 <span>Échéance : {formatDate(d.date_echeance)}</span>
-                {href ? (
-                  <Button asChild size="sm" variant="soft" className="ml-auto">
-                    <a href={href}>
-                      <Phone /> Appeler
-                    </a>
-                  </Button>
-                ) : null}
                 <DossierFormDialog
                   dossier={d}
                   trigger={
-                    <Button size="sm" variant="outline" className={href ? "" : "ml-auto"}>
+                    <Button size="sm" variant="outline" className="ml-auto">
                       <Pencil /> Modifier
                     </Button>
                   }
                 />
               </div>
+              <PhoneContacts d={d} />
             </SheetHeader>
 
             <div className="p-5">

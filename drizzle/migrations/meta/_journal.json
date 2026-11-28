@@ -8,6 +8,13 @@
       "when": 1795522754009,
       "tag": "0000_agri_recouvrement_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795837158622,
+      "tag": "0001_dossier_contact_type",
+      "breakpoints": true
     }
   ]
 }

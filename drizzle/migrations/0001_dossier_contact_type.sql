@@ -1,0 +1,6 @@
+ALTER TABLE public.dossiers ADD COLUMN type_dossier text CHECK (type_dossier IN ('INDIVIDUEL', 'GROUPEMENT'));
+CREATE OR REPLACE VIEW public.dossiers_vue WITH (security_invoker = true) AS
+SELECT d.id, d.code_dossier, d.campagne_id, d.nom_client, d.telephone, d.agence_id, d.charge_de_credit, d.montant_total, d.montant_paye, d.reste_a_payer, d.date_echeance, d.statut, d.created_by, d.created_at, a.nom AS agence_nom, s.id AS suivi_id, s.effectue AS suivi_effectue, s.date_visite AS suivi_date_visite, s.sacs_mais AS suivi_sacs_mais, s.sacs_soja AS suivi_sacs_soja, s.autres_produits AS suivi_autres_produits, s.quantite_autres AS suivi_quantite_autres, s.observations AS suivi_observations, d.type_dossier
+FROM public.dossiers d JOIN public.agences a ON a.id = d.agence_id
+LEFT JOIN LATERAL (SELECT st.* FROM public.suivis_terrain st WHERE st.dossier_id = d.id ORDER BY st.effectue DESC, st.date_visite DESC NULLS LAST, st.created_at DESC LIMIT 1) s ON true;
+GRANT SELECT ON public.dossiers_vue TO authenticated, service_role;

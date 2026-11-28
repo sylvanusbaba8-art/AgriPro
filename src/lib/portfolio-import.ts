@@ -88,7 +88,7 @@ export function buildPreview(
           ? {
               line: i + 2,
               nom_client: values.nom_client,
-              telephone: values.telephone || null,
+               telephone: values.telephone ? String(cell("telephone")) : null,
               montant_total: montant,
               date_echeance: date,
               charge_de_credit: values.charge_de_credit,

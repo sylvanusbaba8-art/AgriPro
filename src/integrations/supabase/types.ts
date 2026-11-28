@@ -75,6 +75,7 @@ export type Database = {
           reste_a_payer: number
           statut: string
           telephone: string | null
+          type_dossier: string | null
         }
         Insert: {
           agence_id: string
@@ -91,6 +92,7 @@ export type Database = {
           reste_a_payer?: number
           statut?: string
           telephone?: string | null
+          type_dossier?: string | null
         }
         Update: {
           agence_id?: string
@@ -107,6 +109,7 @@ export type Database = {
           reste_a_payer?: number
           statut?: string
           telephone?: string | null
+          type_dossier?: string | null
         }
         Relationships: [
           {
@@ -307,6 +310,7 @@ export type Database = {
           suivi_sacs_mais: number | null
           suivi_sacs_soja: number | null
           telephone: string | null
+          type_dossier: string | null
         }
         Relationships: [
           {

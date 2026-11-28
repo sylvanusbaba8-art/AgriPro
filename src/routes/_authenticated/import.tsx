@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatDate, formatFCFA } from "@/lib/format";
 import { buildPreview, guessMapping, IMPORT_FIELDS, type ImportField, type Mapping } from "@/lib/portfolio-import";
 import { MAX_IMPORT_ROWS, parseDelimited, readSpreadsheetFile, type Grid } from "@/lib/spreadsheet";
+import { PhoneContacts } from "@/components/app/PhoneContacts";
 
 export const Route = createFileRoute("/_authenticated/import")({
   head: () => ({
@@ -75,8 +76,8 @@ function Page() {
   const save = useMutation({
     mutationFn: async () => {
       if (!campagne) throw new Error("Aucune campagne active.");
-      const rows = valid.map(({ row }) => {
-        const r = row!;
+       const rows = valid.flatMap(({ row: r }) => {
+         if (!r) return [];
         return {
           campagne_id: campagne.id,
           nom_client: r.nom_client,
@@ -225,7 +226,7 @@ function Page() {
                   {preview.slice(0, 300).map((p) => (
                     <tr key={p.line} className={p.row ? "border-t" : "border-t bg-destructive/10"}>
                       <td className="p-2">{p.line}</td>
-                      <td className="p-2">{p.values.nom_client}<div className="text-xs text-muted-foreground">{p.values.code_dossier}</div></td>
+                       <td className="p-2">{p.values.nom_client}<div className="text-xs text-muted-foreground">{p.values.code_dossier}</div><PhoneContacts d={{ nom_client: p.values.nom_client, telephone: p.row?.telephone ?? p.values.telephone }} /></td>
                       <td className="p-2 whitespace-nowrap">{p.row ? formatFCFA(p.row.montant_total) : p.values.montant_total}</td>
                       <td className="p-2 whitespace-nowrap">{p.row ? formatDate(p.row.date_echeance) : p.values.date_echeance}</td>
                       <td className="p-2">{p.values.charge_de_credit}</td>

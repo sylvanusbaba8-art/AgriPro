@@ -12,6 +12,8 @@ import { useDossiers, type Dossier } from "@/hooks/use-dossiers";
 import { useScope } from "@/hooks/use-scope";
 import { supabase } from "@/integrations/supabase/client";
 import { parseAmount } from "@/lib/parse";
+import { dossierType, type DossierType } from "@/lib/contacts";
+import { PhoneContacts } from "./PhoneContacts";
 
 export function DossierFormDialog({ trigger, dossier }: { trigger: ReactNode; dossier?: Dossier }) {
   const qc = useQueryClient();
@@ -28,6 +30,7 @@ export function DossierFormDialog({ trigger, dossier }: { trigger: ReactNode; do
     echeance: "",
     cc: "",
     agence: "",
+    type: "AUTO" as DossierType | "AUTO",
   });
 
   useEffect(() => {
@@ -42,6 +45,7 @@ export function DossierFormDialog({ trigger, dossier }: { trigger: ReactNode; do
             echeance: dossier.date_echeance,
             cc: dossier.charge_de_credit,
             agence: dossier.agence_id,
+            type: dossier.type_dossier ?? "AUTO",
           }
         : {
             code: "",
@@ -51,6 +55,7 @@ export function DossierFormDialog({ trigger, dossier }: { trigger: ReactNode; do
             echeance: "",
             cc: isCC && !isChef && !isSuperviseur ? (profile?.full_name ?? "") : "",
             agence: isSuperviseur ? (agenceId !== "all" ? agenceId : (agences[0]?.id ?? "")) : (profile?.agence_id ?? ""),
+            type: "AUTO",
           },
     );
   }, [open, dossier, isCC, isChef, isSuperviseur, profile, agenceId, agences]);
@@ -68,7 +73,8 @@ export function DossierFormDialog({ trigger, dossier }: { trigger: ReactNode; do
     setSaving(true);
     const payload = {
       nom_client: form.nom.trim(),
-      telephone: form.tel.trim() || null,
+      telephone: form.tel.trim() ? form.tel : null,
+      type_dossier: form.type === "AUTO" ? null : form.type,
       montant_total: montant,
       date_echeance: form.echeance,
       charge_de_credit: form.cc.trim(),
@@ -109,6 +115,20 @@ export function DossierFormDialog({ trigger, dossier }: { trigger: ReactNode; do
               <Label htmlFor="d-code">Code dossier</Label>
               <Input id="d-code" className="h-11" placeholder="Auto" value={form.code} onChange={set("code")} />
             </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="d-type">Type de dossier</Label>
+            <Select value={form.type} onValueChange={(v) => {
+              if (v === "AUTO" || v === "INDIVIDUEL" || v === "GROUPEMENT") setForm((f) => ({ ...f, type: v }));
+            }}>
+              <SelectTrigger id="d-type" className="h-11"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="AUTO">Automatique ({dossierType({ nom_client: form.nom, telephone: form.tel }) === "GROUPEMENT" ? "Groupement" : "Individuel"})</SelectItem>
+                <SelectItem value="INDIVIDUEL">Individuel</SelectItem>
+                <SelectItem value="GROUPEMENT">Groupement</SelectItem>
+              </SelectContent>
+            </Select>
+            {form.tel.trim() ? <PhoneContacts d={{ nom_client: form.nom, telephone: form.tel, type_dossier: form.type === "AUTO" ? null : form.type }} /> : null}
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
