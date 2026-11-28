@@ -1,0 +1,15 @@
+Code dossier;Nom client;Téléphone;Montant total;Date d'échéance;Chargé de crédit;Agence
+DOS-2026-001;Kora Bio Gado;97010203;750000;15/12/2026;Moussa Alassane;Tchaourou
+DOS-2026-002;Chabi Bouko;97112233 / 95445566;1200000;31/01/2027;Awa Sule;Tchaourou
+DOS-2026-003;Saka Mariam;96223344 | 95112233;250000;15/03/2027;Awa Sule;Parakou
+DOS-2026-004;GF Espoir de Tchaourou;97000001 / 96000002 / 95000003;2500000;30/06/2027;Moussa Alassane;Tchaourou
+DOS-2026-005;GH Lumière de Parakou;97000011 | 96000012 | 95000013;1800000;30/06/2027;Awa Sule;Parakou
+DOS-2026-006;GM Réussite de Tchaourou;97000021 / 96000022 / 95000023;3000000;15/09/2027;Moussa Alassane;Tchaourou
+DOS-2026-007;CVPS Nassa;97000031 / 96000032 / 95000033;900000;31/12/2026;Awa Sule;Parakou
+DOS-2026-008;CCPS Espoir des Femmes;97000041 / 96000042 / 95000043;1500000;30/04/2027;Moussa Alassane;Parakou
+DOS-2026-009;CVPM Kpassè;97000051 / 96000052 / 95000053;1100000;28/02/2027;Awa Sule;Tchaourou
+;Gado Seko;;400000;15/06/2027;Moussa Alassane;Tchaourou
+DOS-2026-010;Wahou Sacca;97334455;1 200 000,00;2027-03-15;Awa Sule;Parakou
+DOS-2026-011;Issa Tapsoba;97445566 / 96556677;650000;20.07.2027;Moussa Alassane;Tchaourou
+DOS-2026-012;Zara Boukari;97667788;300000;15/03/2026;Awa Sule;Parakou
+DOS-2026-013;GF Amina de Parakou;97778899 / 96889900;800000;31/08/2027;Moussa Alassane;Parakou
