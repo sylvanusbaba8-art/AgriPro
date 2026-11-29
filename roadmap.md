@@ -12,3 +12,4 @@
 - [x] Remboursements groupés : fichier/collage, vérification des correspondances, confirmation par ligne et enregistrement dans l'historique — tests automatisés et essai connecté réalisés
 - [x] Vue En retard : dossiers échus non soldés, tri décroissant, tranches, filtres agence/CC, téléphone, suivi et exports CSV/PDF — tests et vérification connectée sur ordinateur/téléphone réalisés
 - [x] Administration : utilisateurs (rôle + agence), création et modification des agences ; création de campagne disponible
+- [x] Modèle d’import : bouton de téléchargement visible, exemples couvrant les individuels et tous les groupements, validation du fichier et essai du téléchargement sur téléphone avec un compte de test

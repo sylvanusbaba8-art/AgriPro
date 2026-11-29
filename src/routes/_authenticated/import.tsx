@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CheckCircle2, FileUp, Upload } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Download, FileUp, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { EmptyState, PageHeader } from "@/components/app/PageHeader";
@@ -122,7 +122,17 @@ function Page() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Import du portefeuille" subtitle={<>Les dossiers seront créés dans la campagne <b>{campagne.nom}</b>.</>} />
+      <PageHeader
+        title="Import du portefeuille"
+        subtitle={<>Les dossiers seront créés dans la campagne <b>{campagne.nom}</b>.</>}
+        actions={
+          <Button asChild variant="outline">
+            <a href="/downloads/modele-import-portefeuille.csv" download="modele-import-portefeuille.csv">
+              <Download /> Télécharger le modèle
+            </a>
+          </Button>
+        }
+      />
 
       {agences.length === 0 && (
         <div className="rounded-lg border border-destructive/50 p-3 text-sm">
@@ -155,6 +165,9 @@ function Page() {
               }}
             />
           </label>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Le modèle contient des exemples : remplacez-les par vos dossiers avant de valider l’import.
+          </p>
         </TabsContent>
         <TabsContent value="paste" className="space-y-2 pt-3">
           <Textarea
