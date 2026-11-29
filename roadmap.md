@@ -13,3 +13,4 @@
 - [x] Vue En retard : dossiers échus non soldés, tri décroissant, tranches, filtres agence/CC, téléphone, suivi et exports CSV/PDF — tests et vérification connectée sur ordinateur/téléphone réalisés
 - [x] Administration : utilisateurs (rôle + agence), création et modification des agences ; création de campagne disponible
 - [x] Modèle d’import : bouton de téléchargement visible, exemples couvrant les individuels et tous les groupements, validation du fichier et essai du téléchargement sur téléphone avec un compte de test
+- [x] Corriger le téléchargement du modèle : fichier en mémoire, partage mobile, Excel et copie de secours ; CSV/Excel et presse-papier vérifiés avec un compte temporaire, 47 tests réussis.

@@ -36,3 +36,4 @@ use the editor.
 - The overdue view and its exports share the same filtered list from selectOverdue and the global agency/credit-officer scope, so exported rows match the displayed selection.
 - Bulk payments reuse the shared parsers and matcher; only confirmed rows accumulate in previews, and one atomic reimbursement insert updates balances through database triggers to avoid partial batches.
 - Contact parsing and type filtering share src/lib/contacts.ts; nullable type_dossier overrides automatic detection so manual choices persist without changing import columns or raw phone data.
+- Import templates bundle the static CSV as raw text and prepare Excel before clicks; deliver-file uses mobile file sharing or delayed-revocation Blob downloads to preserve user activation without fetching across preview access gates.

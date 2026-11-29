@@ -29,7 +29,9 @@ describe("modèle d’import du portefeuille", () => {
     expect(rows.find((row) => row.nom_client === "Gado Seko")?.code_dossier).toBeNull();
     expect(rows.find((row) => row.nom_client === "Wahou Sacca")?.montant_total).toBe(1200000);
     expect(rows.find((row) => row.nom_client === "Issa Tapsoba")?.date_echeance).toBe("2027-07-20");
-    expect(phoneContacts(rows.find((row) => row.nom_client === "GF Espoir de Tchaourou")!).map((c) => c.role)).toEqual([
+    const group = rows.find((row) => row.nom_client === "GF Espoir de Tchaourou");
+    if (!group) throw new Error("Exemple GF absent");
+    expect(phoneContacts(group).map((c) => c.role)).toEqual([
       "Président",
       "Secrétaire",
       "Trésorier",

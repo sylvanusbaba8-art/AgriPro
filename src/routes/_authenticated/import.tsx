@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CheckCircle2, Download, FileUp, Upload } from "lucide-react";
+import { AlertTriangle, CheckCircle2, FileUp, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { EmptyState, PageHeader } from "@/components/app/PageHeader";
@@ -17,6 +17,7 @@ import { formatDate, formatFCFA } from "@/lib/format";
 import { buildPreview, guessMapping, IMPORT_FIELDS, type ImportField, type Mapping } from "@/lib/portfolio-import";
 import { MAX_IMPORT_ROWS, parseDelimited, readSpreadsheetFile, type Grid } from "@/lib/spreadsheet";
 import { PhoneContacts } from "@/components/app/PhoneContacts";
+import { ImportTemplateActions } from "@/components/app/ImportTemplateActions";
 
 export const Route = createFileRoute("/_authenticated/import")({
   head: () => ({
@@ -125,13 +126,7 @@ function Page() {
       <PageHeader
         title="Import du portefeuille"
         subtitle={<>Les dossiers seront créés dans la campagne <b>{campagne.nom}</b>.</>}
-        actions={
-          <Button asChild variant="outline">
-            <a href="/downloads/modele-import-portefeuille.csv" download="modele-import-portefeuille.csv">
-              <Download /> Télécharger le modèle
-            </a>
-          </Button>
-        }
+        actions={<ImportTemplateActions />}
       />
 
       {agences.length === 0 && (
