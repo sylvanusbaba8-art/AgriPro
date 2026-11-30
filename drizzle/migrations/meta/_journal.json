@@ -15,6 +15,20 @@
       "when": 1795837158622,
       "tag": "0001_dossier_contact_type",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796007304651,
+      "tag": "0002_add_hierarchy_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796007343844,
+      "tag": "0003_user_hierarchy_access",
+      "breakpoints": true
     }
   ]
 }

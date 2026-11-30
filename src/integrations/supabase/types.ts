@@ -265,6 +265,32 @@ export type Database = {
           },
         ]
       }
+      user_agences: {
+        Row: {
+          agence_id: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          agence_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          agence_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_agences_agence_id_fkey"
+            columns: ["agence_id"]
+            isOneToOne: false
+            referencedRelation: "agences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -333,6 +359,10 @@ export type Database = {
     Functions: {
       can_access_agence: { Args: { _agence_id: string }; Returns: boolean }
       can_access_dossier: { Args: { _dossier_id: string }; Returns: boolean }
+      can_access_dossier_row: {
+        Args: { _agence_id: string; _charge_de_credit: string }
+        Returns: boolean
+      }
       can_manage_agence: { Args: { _agence_id: string }; Returns: boolean }
       can_manage_dossier: { Args: { _dossier_id: string }; Returns: boolean }
       has_any_role: { Args: { _user_id: string }; Returns: boolean }
@@ -343,10 +373,17 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_super_admin: { Args: { _user_id: string }; Returns: boolean }
       user_agence: { Args: { _user_id: string }; Returns: string }
+      user_full_name: { Args: { _user_id: string }; Returns: string }
     }
     Enums: {
-      app_role: "superviseur" | "chef_agence" | "charge_credit"
+      app_role:
+        | "superviseur"
+        | "chef_agence"
+        | "charge_credit"
+        | "super_admin"
+        | "charge_recouvrement"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -474,7 +511,13 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["superviseur", "chef_agence", "charge_credit"],
+      app_role: [
+        "superviseur",
+        "chef_agence",
+        "charge_credit",
+        "super_admin",
+        "charge_recouvrement",
+      ],
     },
   },
 } as const
