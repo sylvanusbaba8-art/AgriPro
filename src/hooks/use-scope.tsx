@@ -42,17 +42,28 @@ export const agencesQuery = {
 };
 
 export function ScopeProvider({ children }: { children: ReactNode }) {
-  const { profile, isSuperviseur, isCC, isChef, roles } = useAuth();
+  const { profile, user, isSuperviseur, isSuperAdmin, canChooseAgence, ownPortfolioOnly, roles } = useAuth();
   const enabled = roles.length > 0;
   const campagnesQ = useQuery({ ...campagnesQuery, enabled });
   const agencesQ = useQuery({ ...agencesQuery, enabled });
   const campagnes = campagnesQ.data ?? [];
-  const agences = agencesQ.data ?? [];
+  const assignmentsQ = useQuery({
+    queryKey: ["my-agencies", user?.id],
+    enabled: enabled && isSuperviseur && !isSuperAdmin,
+    queryFn: async () => {
+      if (!user) return [];
+      const { data, error } = await supabase.from("user_agences").select("agence_id").eq("user_id", user.id);
+      if (error) throw error;
+      return (data ?? []).map((a) => a.agence_id);
+    },
+  });
+  const agences = useMemo(() => (agencesQ.data ?? []).filter((a) =>
+    isSuperAdmin || (isSuperviseur ? assignmentsQ.data?.includes(a.id) : a.id === profile?.agence_id)),
+    [agencesQ.data, assignmentsQ.data, isSuperAdmin, isSuperviseur, profile?.agence_id]);
 
   const [campagneId, setCampagneIdState] = useState<string | null>(null);
   const [agenceIdState, setAgenceId] = useState("all");
   const [cc, setCc] = useState("all");
-  const [ccInit, setCcInit] = useState(false);
 
   useEffect(() => {
     if (!campagnes.length) return;
@@ -63,14 +74,10 @@ export function ScopeProvider({ children }: { children: ReactNode }) {
     if (pick) setCampagneIdState(pick.id);
   }, [campagnes, campagneId]);
 
-  // A chargé de crédit starts on their own portfolio.
-  useEffect(() => {
-    if (ccInit || !profile) return;
-    if (isCC && !isChef && !isSuperviseur && profile.full_name) setCc(profile.full_name);
-    setCcInit(true);
-  }, [ccInit, profile, isCC, isChef, isSuperviseur]);
-
-  const agenceId = isSuperviseur ? agenceIdState : (profile?.agence_id ?? "none");
+  const agenceId = canChooseAgence
+    ? (agenceIdState === "all" || agences.some((a) => a.id === agenceIdState) ? agenceIdState : "all")
+    : (profile?.agence_id ?? "none");
+  const effectiveCc = ownPortfolioOnly ? (profile?.full_name ?? "") : cc;
 
   const value = useMemo<ScopeState>(
     () => ({
@@ -87,11 +94,11 @@ export function ScopeProvider({ children }: { children: ReactNode }) {
         setAgenceId(id);
         setCc("all");
       },
-      cc,
-      setCc,
-      loading: campagnesQ.isLoading || agencesQ.isLoading,
+      cc: effectiveCc,
+      setCc: ownPortfolioOnly ? () => {} : setCc,
+      loading: campagnesQ.isLoading || agencesQ.isLoading || (isSuperviseur && !isSuperAdmin && assignmentsQ.isLoading),
     }),
-    [campagnes, agences, campagneId, agenceId, cc, campagnesQ.isLoading, agencesQ.isLoading],
+    [campagnes, agences, campagneId, agenceId, effectiveCc, ownPortfolioOnly, campagnesQ.isLoading, agencesQ.isLoading, assignmentsQ.isLoading, isSuperviseur, isSuperAdmin],
   );
 
   return <ScopeContext.Provider value={value}>{children}</ScopeContext.Provider>;

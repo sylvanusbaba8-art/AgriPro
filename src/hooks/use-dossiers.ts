@@ -45,7 +45,7 @@ export function useDossiers() {
   const { campagneId, agenceId, cc } = useScope();
   const query = useQuery({
     queryKey: dossiersKey(campagneId),
-    queryFn: () => fetchAllDossiers(campagneId!),
+    queryFn: () => campagneId ? fetchAllDossiers(campagneId) : Promise.resolve([]),
     enabled: !!campagneId,
   });
 

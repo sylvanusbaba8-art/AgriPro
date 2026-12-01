@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle2, FileUp, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -36,6 +36,13 @@ export const Route = createFileRoute("/_authenticated/import")({
 const NONE = "__none";
 
 function Page() {
+  const { canImport, loading } = useAuth();
+  if (loading) return null;
+  if (!canImport) return <EmptyState icon={<AlertTriangle />} title="Accès réservé">L’import est réservé au Super Admin, aux superviseurs et aux chefs d’agence.</EmptyState>;
+  return <ImportPage />;
+}
+
+function ImportPage() {
   const { campagne, agences } = useScope();
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -131,7 +138,7 @@ function Page() {
 
       {agences.length === 0 && (
         <div className="rounded-lg border border-destructive/50 p-3 text-sm">
-          Aucune agence n'existe encore. <Link to="/administration" className="underline">Créez-en une</Link> avant d'importer.
+          Aucune agence n’est disponible. Demandez au Super Admin de vérifier votre affectation avant d’importer.
         </div>
       )}
 

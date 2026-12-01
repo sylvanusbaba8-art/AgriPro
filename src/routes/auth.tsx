@@ -19,7 +19,7 @@ export const Route = createFileRoute("/auth")({
       { title: "Connexion — AgriRecouvrement Pro" },
       { name: "description", content: "Connectez-vous à AgriRecouvrement Pro pour suivre vos dossiers de crédit agricole." },
       { property: "og:title", content: "Connexion — AgriRecouvrement Pro" },
-      { property: "og:description", content: "Accès des chargés de crédit, chefs d'agence et superviseurs." },
+      { property: "og:description", content: "Connexion des cinq niveaux d’accès au recouvrement agricole." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -121,7 +121,7 @@ function AuthPage() {
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {mode === "signup"
-              ? "Après inscription, un superviseur vous attribue votre rôle et votre agence."
+              ? "Après inscription, le Super Admin valide votre compte et vous attribue votre rôle et vos agences."
               : mode === "forgot"
                 ? "Recevez un lien pour choisir un nouveau mot de passe."
                 : "Accédez à vos dossiers de recouvrement."}

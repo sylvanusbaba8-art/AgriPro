@@ -12,7 +12,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useAuth } from "@/hooks/use-auth";
 import { agencesQuery } from "@/hooks/use-scope";
 import { supabase } from "@/integrations/supabase/client";
-import { ROLE_LABELS, type AppRole } from "@/lib/types";
+import { assignmentError } from "@/lib/access";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ROLE_LABELS, type Agence, type AppRole } from "@/lib/types";
 
 export const Route = createFileRoute("/_authenticated/administration")({
   head: () => ({
@@ -34,31 +36,35 @@ interface UserRow {
   email: string | null;
   agence_id: string | null;
   role: AppRole | null;
+  agence_ids: string[];
 }
 
 const usersQuery = {
   queryKey: ["admin-users"],
   queryFn: async (): Promise<UserRow[]> => {
-    const [p, r] = await Promise.all([
+    const [p, r, a] = await Promise.all([
       supabase.from("profiles").select("id, full_name, email, agence_id").order("created_at"),
       supabase.from("user_roles").select("user_id, role"),
+      supabase.from("user_agences").select("user_id, agence_id"),
     ]);
     if (p.error) throw p.error;
     if (r.error) throw r.error;
+    if (a.error) throw a.error;
     return (p.data ?? []).map((u) => ({
       ...u,
+      agence_ids: (a.data ?? []).filter((x) => x.user_id === u.id).map((x) => x.agence_id),
       role: (r.data?.find((x) => x.user_id === u.id)?.role as AppRole | undefined) ?? null,
     }));
   },
 };
 
 function Page() {
-  const { isSuperviseur, loading } = useAuth();
+  const { isSuperAdmin, loading } = useAuth();
   if (loading) return null;
-  if (!isSuperviseur)
+  if (!isSuperAdmin)
     return (
       <EmptyState icon={<ShieldAlert />} title="Accès réservé">
-        Seul le superviseur peut accéder à l'administration.
+        Seul le Super Admin peut accéder à l'administration.
       </EmptyState>
     );
   return (
@@ -97,7 +103,7 @@ function Agences() {
   });
 
   return (
-    <section className="rounded-xl border bg-card p-4 sm:p-5">
+    <section className="border-t pt-5">
       <h2 className="mb-3 flex items-center gap-2 text-lg font-bold"><Building2 className="size-5" /> Agences</h2>
       <form
         className="mb-4 flex gap-2"
@@ -138,81 +144,76 @@ function Agences() {
 }
 
 function Users() {
-  const qc = useQueryClient();
-  const { user, refresh } = useAuth();
-  const { data: users = [], isLoading } = useQuery(usersQuery);
+  const { data: users = [], isLoading, error } = useQuery(usersQuery);
   const { data: agences = [] } = useQuery(agencesQuery);
-
-  const update = useMutation({
-    mutationFn: async ({ id, role, agence_id }: { id: string; role?: AppRole; agence_id?: string | null }) => {
-      if (agence_id !== undefined) {
-        const { error } = await supabase.from("profiles").update({ agence_id }).eq("id", id);
-        if (error) throw error;
-      }
-      if (role) {
-        const del = await supabase.from("user_roles").delete().eq("user_id", id);
-        if (del.error) throw del.error;
-        const ins = await supabase.from("user_roles").insert({ user_id: id, role });
-        if (ins.error) throw ins.error;
-      }
-    },
-    onSuccess: (_d, v) => {
-      toast.success("Compte mis à jour");
-      void qc.invalidateQueries({ queryKey: ["admin-users"] });
-      if (v.id === user?.id) void refresh();
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
   return (
-    <section className="rounded-xl border bg-card p-4 sm:p-5">
+    <section className="border-t pt-5">
       <h2 className="mb-3 text-lg font-bold">Comptes utilisateurs</h2>
-      {isLoading ? (
-        <p className="text-sm text-muted-foreground">Chargement…</p>
-      ) : (
+      {isLoading ? <p>Chargement…</p> : error ? <p className="text-destructive">{error.message}</p> : (
         <ul className="divide-y">
-          {users.map((u) => {
-            const actif = !!u.role;
-            return (
-              <li key={u.id} className="flex flex-col gap-2 py-3 lg:flex-row lg:items-center">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="truncate font-semibold">{u.full_name || u.email}</span>
-                    <Badge variant={actif ? "default" : "secondary"}>{actif ? "Actif" : "En attente"}</Badge>
-                  </div>
-                  <div className="truncate text-xs text-muted-foreground">{u.email}</div>
-                </div>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <Select
-                    value={u.role ?? ""}
-                    onValueChange={(v) => update.mutate({ id: u.id, role: v as AppRole })}
-                    disabled={u.id === user?.id}
-                  >
-                    <SelectTrigger className="sm:w-48" aria-label="Rôle"><SelectValue placeholder="Attribuer un rôle" /></SelectTrigger>
-                    <SelectContent>
-                      {(Object.keys(ROLE_LABELS) as AppRole[]).map((r) => (
-                        <SelectItem key={r} value={r}>{ROLE_LABELS[r]}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Select
-                    value={u.agence_id ?? "none"}
-                    onValueChange={(v) => update.mutate({ id: u.id, agence_id: v === "none" ? null : v })}
-                  >
-                    <SelectTrigger className="sm:w-48" aria-label="Agence"><SelectValue placeholder="Agence" /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">Aucune agence</SelectItem>
-                      {agences.map((a) => (
-                        <SelectItem key={a.id} value={a.id}>{a.nom}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </li>
-            );
-          })}
+          {users.map((u) => <UserAccess key={`${u.id}-${u.role}-${u.agence_id}-${u.agence_ids.join()}`} account={u} agences={agences} />)}
         </ul>
       )}
     </section>
+  );
+}
+
+function UserAccess({ account, agences }: { account: UserRow; agences: Agence[] }) {
+  const qc = useQueryClient();
+  const [role, setRole] = useState<AppRole | null>(account.role);
+  const [ids, setIds] = useState<string[]>(account.role === "superviseur" ? account.agence_ids : account.agence_id ? [account.agence_id] : []);
+  const locked = account.role === "super_admin";
+  const active = !!account.role && (locked || (account.role === "superviseur" ? account.agence_ids.length > 0 : !!account.agence_id));
+  const error = assignmentError(role, ids);
+  const save = useMutation({
+    mutationFn: async () => {
+      if (locked || !role) throw new Error("Choisissez un rôle.");
+      if (error) throw new Error(error);
+      const { error: failure } = await supabase.rpc("assign_user_access", { _user_id: account.id, _role: role, _agence_ids: ids });
+      if (failure) throw failure;
+    },
+    onSuccess: () => {
+      toast.success("Accès enregistrés");
+      void qc.invalidateQueries({ queryKey: ["admin-users"] });
+      void qc.invalidateQueries({ queryKey: ["my-agencies"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  return (
+    <li className="space-y-3 py-4">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <span className="min-w-0 break-words font-semibold">{account.full_name || account.email}</span>
+        <Badge variant={active ? "default" : "secondary"}>{active ? "Actif" : "En attente"}</Badge>
+      </div>
+      <div className="break-all text-xs text-muted-foreground">{account.email}</div>
+      {locked ? <p className="text-sm font-medium text-primary">Super Admin · Toutes les agences</p> : (
+        <div className="space-y-3">
+          <Select value={role ?? ""} onValueChange={(v) => {
+            const selected = v as AppRole;
+            setRole(selected);
+            if (selected !== "superviseur") setIds((current) => current.slice(0, 1));
+          }}>
+            <SelectTrigger className="w-full sm:w-64" aria-label={`Rôle de ${account.full_name}`}><SelectValue placeholder="Attribuer un rôle" /></SelectTrigger>
+            <SelectContent>
+              {(["superviseur", "chef_agence", "charge_credit", "charge_recouvrement"] as const).map((r) => <SelectItem key={r} value={r}>{ROLE_LABELS[r]}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          {role === "superviseur" ? (
+            <fieldset className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <legend className="mb-2 text-sm font-medium">Agences assignées</legend>
+              {agences.map((a) => <label key={a.id} className="flex items-center gap-2 text-sm">
+                <Checkbox checked={ids.includes(a.id)} onCheckedChange={(checked) => setIds((current) => checked === true ? [...current, a.id] : current.filter((id) => id !== a.id))} />{a.nom}
+              </label>)}
+            </fieldset>
+          ) : (
+            <Select value={ids[0] ?? "none"} onValueChange={(v) => setIds(v === "none" ? [] : [v])}>
+              <SelectTrigger className="w-full sm:w-64" aria-label={`Agence de ${account.full_name}`}><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="none">Choisir une agence</SelectItem>{agences.map((a) => <SelectItem key={a.id} value={a.id}>{a.nom}</SelectItem>)}</SelectContent>
+            </Select>
+          )}
+          <Button disabled={!role || !!error || save.isPending} onClick={() => save.mutate()}><Check className="size-4" />{account.role ? "Enregistrer les accès" : "Valider le compte"}</Button>
+        </div>
+      )}
+    </li>
   );
 }

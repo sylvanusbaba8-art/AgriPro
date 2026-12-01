@@ -5,6 +5,7 @@ import { useRouter } from "@tanstack/react-router";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { AppRole } from "@/lib/types";
+import { accessFor } from "@/lib/access";
 
 export interface Profile {
   id: string;
@@ -21,6 +22,11 @@ interface AuthState {
   isSuperviseur: boolean;
   isChef: boolean;
   isCC: boolean;
+  isSuperAdmin: boolean;
+  isCR: boolean;
+  canImport: boolean;
+  canChooseAgence: boolean;
+  ownPortfolioOnly: boolean;
   /** chef d'agence or superviseur */
   canManage: boolean;
   refresh: () => Promise<void>;
@@ -81,22 +87,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [loadFor, router, queryClient]);
 
   const signOut = useCallback(async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
     await supabase.auth.signOut();
-  }, []);
+    await router.navigate({ to: "/auth", replace: true });
+  }, [queryClient, router]);
 
   const value = useMemo<AuthState>(() => {
-    const isSuperviseur = roles.includes("superviseur");
-    const isChef = roles.includes("chef_agence");
-    const isCC = roles.includes("charge_credit");
     return {
       loading,
       user,
       profile,
       roles,
-      isSuperviseur,
-      isChef,
-      isCC,
-      canManage: isSuperviseur || isChef,
+      ...accessFor(roles),
       refresh,
       signOut,
     };

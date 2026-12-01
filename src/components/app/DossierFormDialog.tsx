@@ -17,7 +17,7 @@ import { PhoneContacts } from "./PhoneContacts";
 
 export function DossierFormDialog({ trigger, dossier }: { trigger: ReactNode; dossier?: Dossier }) {
   const qc = useQueryClient();
-  const { profile, isSuperviseur, isCC, isChef } = useAuth();
+  const { profile, canChooseAgence, ownPortfolioOnly } = useAuth();
   const { agences, agenceId, campagneId } = useScope();
   const { ccNames } = useDossiers();
   const [open, setOpen] = useState(false);
@@ -53,12 +53,12 @@ export function DossierFormDialog({ trigger, dossier }: { trigger: ReactNode; do
             tel: "",
             montant: "",
             echeance: "",
-            cc: isCC && !isChef && !isSuperviseur ? (profile?.full_name ?? "") : "",
-            agence: isSuperviseur ? (agenceId !== "all" ? agenceId : (agences[0]?.id ?? "")) : (profile?.agence_id ?? ""),
+            cc: ownPortfolioOnly ? (profile?.full_name ?? "") : "",
+            agence: canChooseAgence ? (agenceId !== "all" ? agenceId : (agences[0]?.id ?? "")) : (profile?.agence_id ?? ""),
             type: "AUTO",
           },
     );
-  }, [open, dossier, isCC, isChef, isSuperviseur, profile, agenceId, agences]);
+  }, [open, dossier, ownPortfolioOnly, canChooseAgence, profile, agenceId, agences]);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -77,7 +77,7 @@ export function DossierFormDialog({ trigger, dossier }: { trigger: ReactNode; do
       type_dossier: form.type === "AUTO" ? null : form.type,
       montant_total: montant,
       date_echeance: form.echeance,
-      charge_de_credit: form.cc.trim(),
+      charge_de_credit: ownPortfolioOnly ? (profile?.full_name ?? "") : form.cc.trim(),
       agence_id: form.agence,
       ...(form.code.trim() ? { code_dossier: form.code.trim() } : {}),
     };
@@ -142,14 +142,14 @@ export function DossierFormDialog({ trigger, dossier }: { trigger: ReactNode; do
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="d-cc">Chargé de crédit</Label>
-            <Input id="d-cc" className="h-11" list="cc-list" value={form.cc} onChange={set("cc")} />
+            <Input id="d-cc" className="h-11" list="cc-list" value={form.cc} onChange={set("cc")} disabled={ownPortfolioOnly} />
             <datalist id="cc-list">
               {ccNames.map((n) => (
                 <option key={n} value={n} />
               ))}
             </datalist>
           </div>
-          {isSuperviseur ? (
+          {canChooseAgence ? (
             <div className="space-y-1.5">
               <Label>Agence *</Label>
               <Select value={form.agence} onValueChange={(v) => setForm((f) => ({ ...f, agence: v }))}>

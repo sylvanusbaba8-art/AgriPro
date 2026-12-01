@@ -1,4 +1,4 @@
-export type AppRole = "superviseur" | "chef_agence" | "charge_credit";
+export type AppRole = "super_admin" | "superviseur" | "chef_agence" | "charge_credit" | "charge_recouvrement";
 export type Statut = "EN_COURS" | "EN_RETARD" | "SOLDE";
 
 export interface Agence {
@@ -41,9 +41,11 @@ export interface DossierVue {
 }
 
 export const ROLE_LABELS: Record<AppRole, string> = {
+  super_admin: "Super Admin",
   superviseur: "Superviseur",
   chef_agence: "Chef d'agence",
   charge_credit: "Chargé de crédit",
+  charge_recouvrement: "Chargé de recouvrement",
 };
 
 export const STATUT_LABELS: Record<Statut, string> = {

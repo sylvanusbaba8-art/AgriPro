@@ -357,6 +357,14 @@ export type Database = {
       }
     }
     Functions: {
+      assign_user_access: {
+        Args: {
+          _agence_ids: string[]
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: undefined
+      }
       can_access_agence: { Args: { _agence_id: string }; Returns: boolean }
       can_access_dossier: { Args: { _dossier_id: string }; Returns: boolean }
       can_access_dossier_row: {

@@ -9,6 +9,7 @@ import { EmptyState, PageHeader } from "@/components/app/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useDossiers } from "@/hooks/use-dossiers";
+import { useAuth } from "@/hooks/use-auth";
 import { formatNumber } from "@/lib/format";
 import { normalizeText } from "@/lib/parse";
 import { cn } from "@/lib/utils";
@@ -41,6 +42,7 @@ const FILTRES: { key: Filtre; label: string }[] = [
 const PAGE = 60;
 
 function DossiersPage() {
+  const { canImport } = useAuth();
   const { dossiers, isLoading } = useDossiers();
   const [q, setQ] = useState("");
   const [type, setType] = useState<DossierType | "all">("all");
@@ -82,11 +84,11 @@ function DossiersPage() {
                 </Button>
               }
             />
-            <Button asChild variant="outline">
+            {canImport ? <Button asChild variant="outline">
               <Link to="/import">
                 <FileUp /> Importer
               </Link>
-            </Button>
+            </Button> : null}
           </>
         }
       />
@@ -131,7 +133,7 @@ function DossiersPage() {
         <div className="py-16 text-center text-sm text-muted-foreground">Chargement…</div>
       ) : list.length === 0 ? (
         <EmptyState icon={<FolderOpen />} title={dossiers.length ? "Aucun dossier ne correspond" : "Aucun dossier"}>
-          {dossiers.length ? "Modifiez la recherche ou le filtre." : "Importez votre portefeuille ou créez un premier dossier."}
+          {dossiers.length ? "Modifiez la recherche ou le filtre." : canImport ? "Importez votre portefeuille ou créez un premier dossier." : "Créez un premier dossier."}
         </EmptyState>
       ) : (
         <>

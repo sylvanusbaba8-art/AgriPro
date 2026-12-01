@@ -37,3 +37,5 @@ use the editor.
 - Bulk payments reuse the shared parsers and matcher; only confirmed rows accumulate in previews, and one atomic reimbursement insert updates balances through database triggers to avoid partial batches.
 - Contact parsing and type filtering share src/lib/contacts.ts; nullable type_dossier overrides automatic detection so manual choices persist without changing import columns or raw phone data.
 - Import templates bundle the static CSV as raw text and prepare Excel before clicks; deliver-file uses mobile file sharing or delayed-revocation Blob downloads to preserve user activation without fetching across preview access gates.
+
+- Role-derived UI permissions share src/lib/access.ts; database RLS remains authoritative, and account assignments use assign_user_access atomically to prevent partial grants.

@@ -4,7 +4,7 @@ import { useDossiers } from "@/hooks/use-dossiers";
 import { useScope } from "@/hooks/use-scope";
 
 export function ScopeBar() {
-  const { isSuperviseur } = useAuth();
+  const { canChooseAgence, ownPortfolioOnly } = useAuth();
   const { campagnes, campagneId, setCampagneId, agences, agenceId, setAgenceId, cc, setCc } = useScope();
   const { ccNames } = useDossiers();
   const agenceNom = agences.find((a) => a.id === agenceId)?.nom;
@@ -26,7 +26,7 @@ export function ScopeBar() {
         </SelectContent>
       </Select>
 
-      {isSuperviseur ? (
+      {canChooseAgence ? (
         <Select value={agenceId} onValueChange={setAgenceId}>
           <SelectTrigger className="h-10 bg-card sm:w-48" aria-label="Agence">
             <SelectValue placeholder="Agence" />
@@ -46,7 +46,7 @@ export function ScopeBar() {
         </div>
       )}
 
-      <Select value={cc} onValueChange={setCc}>
+      <Select value={cc} onValueChange={setCc} disabled={ownPortfolioOnly}>
         <SelectTrigger className="h-10 bg-card sm:w-52" aria-label="Chargé de crédit">
           <SelectValue placeholder="Chargé de crédit" />
         </SelectTrigger>

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import {
   AlertTriangle,
   FileUp,
@@ -40,7 +40,7 @@ const NAV = [
 ] as const;
 
 function Header() {
-  const { profile, roles, user, signOut, isSuperviseur, canManage } = useAuth();
+  const { profile, roles, user, signOut, isSuperAdmin, canImport } = useAuth();
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
@@ -65,10 +65,10 @@ function Header() {
                 <div className="mt-1 text-xs text-primary">{roles.map((r) => ROLE_LABELS[r]).join(", ")}</div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              {canManage ? (
+              {isSuperAdmin ? (
                 <DropdownMenuItem asChild>
                   <Link to="/administration">
-                    <Settings className="size-4" /> {isSuperviseur ? "Administration" : "Campagnes & équipe"}
+                    <Settings className="size-4" /> Administration
                   </Link>
                 </DropdownMenuItem>
               ) : null}
@@ -81,7 +81,7 @@ function Header() {
       </div>
       <nav className="mx-auto max-w-7xl px-3 sm:px-6" aria-label="Navigation principale">
         <div className="no-scrollbar -mb-px flex gap-1 overflow-x-auto">
-          {NAV.map(({ to, label, icon: Icon }) => (
+          {NAV.filter((item) => item.to !== "/import" || canImport).map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}
@@ -92,14 +92,14 @@ function Header() {
               {label}
             </Link>
           ))}
-          {canManage ? (
+          {isSuperAdmin ? (
             <Link
               to="/administration"
               className="inline-flex shrink-0 items-center gap-2 border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
               activeProps={{ className: "!border-primary !text-foreground" }}
             >
               <Settings className="size-4" />
-              {isSuperviseur ? "Administration" : "Campagnes"}
+              Administration
             </Link>
           ) : null}
         </div>
@@ -113,8 +113,9 @@ function CenterCard({ children }: { children: ReactNode }) {
 }
 
 function Gates({ children }: { children: ReactNode }) {
-  const { loading, roles, profile, isSuperviseur, canManage, refresh, signOut, user } = useAuth();
-  const { campagnes, loading: scopeLoading, setCampagneId } = useScope();
+  const { loading, roles, profile, isSuperAdmin, canChooseAgence, canManage, refresh, signOut, user } = useAuth();
+  const { campagnes, agences, loading: scopeLoading, setCampagneId } = useScope();
+  const location = useLocation();
 
   if (loading) {
     return <div className="mt-24 text-center text-sm text-muted-foreground">Chargement…</div>;
@@ -124,7 +125,7 @@ function Gates({ children }: { children: ReactNode }) {
       <CenterCard>
         <EmptyState icon={<Hourglass />} title="Compte en attente de validation">
           <p>
-            Votre compte <strong>{user?.email}</strong> est créé. Un superviseur doit maintenant vous attribuer
+            Votre compte <strong>{user?.email}</strong> est créé. Le Super Admin doit maintenant vous attribuer
             un rôle et une agence.
           </p>
           <div className="mt-5 flex justify-center gap-2">
@@ -139,11 +140,12 @@ function Gates({ children }: { children: ReactNode }) {
       </CenterCard>
     );
   }
-  if (!isSuperviseur && !profile?.agence_id) {
+  if (isSuperAdmin && location.pathname === "/administration") return <>{children}</>;
+  if (!isSuperAdmin && ((!canChooseAgence && !profile?.agence_id) || (canChooseAgence && !scopeLoading && agences.length === 0))) {
     return (
       <CenterCard>
         <EmptyState icon={<Hourglass />} title="Agence non attribuée">
-          Demandez à un superviseur de rattacher votre compte à une agence.
+          Demandez au Super Admin de rattacher votre compte à une agence.
           <div className="mt-5">
             <Button variant="outline" onClick={() => void refresh()}>
               <RefreshCw /> Vérifier à nouveau
