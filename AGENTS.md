@@ -39,3 +39,4 @@ use the editor.
 - Import templates bundle the static CSV as raw text and prepare Excel before clicks; deliver-file uses mobile file sharing or delayed-revocation Blob downloads to preserve user activation without fetching across preview access gates.
 
 - Role-derived UI permissions share src/lib/access.ts; database RLS remains authoritative, and account assignments use assign_user_access atomically to prevent partial grants.
+- Duplicate payment checks share src/lib/duplicates.ts (pure) and duplicate-check.ts (fresh DB read, window from the app_settings singleton) for individual and bulk entry; a hit requires two confirmations, it never blocks outright.

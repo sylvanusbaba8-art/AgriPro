@@ -71,8 +71,41 @@ function Page() {
     <div className="space-y-8">
       <PageHeader title="Administration" subtitle="Agences, comptes utilisateurs et rôles." />
       <Agences />
+      <DuplicateSetting />
       <Users />
     </div>
+  );
+}
+
+function DuplicateSetting() {
+  const qc = useQueryClient();
+  const { data } = useQuery({ queryKey: ["app_settings"], queryFn: async () => {
+    const { data, error } = await supabase.from("app_settings").select("delai_doublon_jours").maybeSingle();
+    if (error) throw error;
+    return data?.delai_doublon_jours ?? 7;
+  } });
+  const [jours, setJours] = useState<string | null>(null);
+  const value = jours ?? String(data ?? "");
+  const save = useMutation({
+    mutationFn: async () => {
+      const n = Number(value);
+      if (!Number.isInteger(n) || n < 0 || n > 365) throw new Error("Indiquez un nombre de jours entre 0 et 365.");
+      const { error } = await supabase.from("app_settings").update({ delai_doublon_jours: n, updated_at: new Date().toISOString() }).eq("id", true);
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success("Délai anti-doublon enregistré"); setJours(null); void qc.invalidateQueries({ queryKey: ["app_settings"] }); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  return (
+    <section className="border-t pt-5">
+      <h2 className="mb-1 text-lg font-bold">Anti-doublon des versements</h2>
+      <p className="mb-3 text-sm text-muted-foreground">Alerte si un même montant a déjà été encaissé sur le même dossier dans ce délai (0 = désactivé).</p>
+      <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+        <Input aria-label="Délai anti-doublon en jours" type="number" min={0} max={365} className="w-28" value={value} onChange={(e) => setJours(e.target.value)} />
+        <span className="text-sm">jours</span>
+        <Button type="submit" disabled={save.isPending}>Enregistrer</Button>
+      </form>
+    </section>
   );
 }
 

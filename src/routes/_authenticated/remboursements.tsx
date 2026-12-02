@@ -15,6 +15,9 @@ import { useScope } from "@/hooks/use-scope";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDate, formatFCFA, todayISO } from "@/lib/format";
 import { matchPayments } from "@/lib/matching";
+import { checkDuplicates } from "@/lib/duplicate-check";
+import { duplicateMessage } from "@/lib/duplicates";
+import { DuplicateConfirmDialog } from "@/components/app/DuplicateConfirmDialog";
 import { guessPaymentMapping, PAYMENT_FIELDS, readPaymentLines, type PaymentMapping } from "@/lib/payment-import";
 import { MAX_IMPORT_ROWS, parseDelimited, readSpreadsheetFile, type Grid } from "@/lib/spreadsheet";
 
@@ -66,6 +69,18 @@ function BatchPage({ campagneNom }: { campagneNom: string }) {
     setReference(`LOT-${crypto.randomUUID()}`);
   }
 
+  const [dup, setDup] = useState<string[] | null>(null);
+  const [checking, setChecking] = useState(false);
+  async function requestSave() {
+    setChecking(true);
+    try {
+      const hits = await checkDuplicates(selected.flatMap((p) => p.dossier && p.line.montant != null && p.line.date ? [{ key: p.line.record, dossier_id: p.dossier.id, montant: p.line.montant, date: p.line.date }] : []));
+      if (hits.length) return setDup(hits.map((h) => { const p = selected.find((x) => x.line.record === h.key); return `Ligne ${h.key} — ${p?.dossier?.nom_client} (${p?.dossier?.code_dossier}) : ${duplicateMessage(h).toLowerCase()} (${formatFCFA(p?.line.montant ?? 0)} le ${formatDate(h.date)}).`; }));
+      save.mutate();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Vérification impossible"); }
+    finally { setChecking(false); }
+  }
+
   const save = useMutation({
     mutationFn: async () => {
       if (!selected.length || !reference) throw new Error("Confirmez au moins une ligne valide.");
@@ -108,6 +123,7 @@ function BatchPage({ campagneNom }: { campagneNom: string }) {
     <div className="space-y-6">
       <PageHeader title="Remboursements groupés" subtitle={<>Campagne : <b>{campagneNom}</b></>} />
       {dossiersQ.isError && <div role="alert" className="flex flex-wrap items-center gap-2 text-destructive">Impossible de charger les dossiers.<Button variant="outline" onClick={() => void dossiersQ.refetch()}><RefreshCw />Réessayer</Button></div>}
+      <DuplicateConfirmDialog messages={dup} onCancel={() => setDup(null)} onConfirm={() => { setDup(null); save.mutate(); }} />
       <fieldset disabled={save.isPending} className="min-w-0 space-y-6">
         <Tabs defaultValue="paste">
           <TabsList><TabsTrigger value="paste">Copier-coller</TabsTrigger><TabsTrigger value="file">Fichier CSV / Excel</TabsTrigger></TabsList>
@@ -167,7 +183,7 @@ function BatchPage({ campagneNom }: { campagneNom: string }) {
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="text-sm"><b>{selected.length} lignes confirmées</b><div className="num text-muted-foreground">Total : {formatFCFA(total)}</div></div>
-              <div className="flex flex-wrap gap-2"><Button variant="ghost" onClick={() => { setGrid(null); setConfirmed(new Set()); }}>Annuler</Button><Button disabled={!selected.length || save.isPending || dossiersQ.isLoading || dossiersQ.isError} onClick={() => save.mutate()}><Banknote />{save.isPending ? "Enregistrement…" : `Enregistrer ${selected.length} versements`}</Button></div>
+              <div className="flex flex-wrap gap-2"><Button variant="ghost" onClick={() => { setGrid(null); setConfirmed(new Set()); }}>Annuler</Button><Button disabled={!selected.length || save.isPending || checking || dossiersQ.isLoading || dossiersQ.isError} onClick={() => void requestSave()}><Banknote />{checking ? "Vérification…" : save.isPending ? "Enregistrement…" : `Enregistrer ${selected.length} versements`}</Button></div>
             </div>
           </section>
         </>}

@@ -20,6 +20,7 @@ export type Database = {
           id: string
           nom: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -32,6 +33,25 @@ export type Database = {
         }
         Relationships: []
       }
+      app_settings: {
+        Row: {
+          delai_doublon_jours: number
+          id: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          delai_doublon_jours?: number
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          delai_doublon_jours?: number
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       campagnes: {
         Row: {
           created_at: string
@@ -41,6 +61,7 @@ export type Database = {
           nom: string
           statut: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date_debut?: string | null
@@ -77,6 +98,7 @@ export type Database = {
           telephone: string | null
           type_dossier: string | null
         }
+        ComputedFields: never
         Insert: {
           agence_id: string
           campagne_id: string
@@ -136,6 +158,7 @@ export type Database = {
           full_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           agence_id?: string | null
           created_at?: string
@@ -171,6 +194,7 @@ export type Database = {
           montant: number
           reference_lot: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -222,6 +246,7 @@ export type Database = {
           sacs_mais: number
           sacs_soja: number
         }
+        ComputedFields: never
         Insert: {
           autres_produits?: string | null
           created_at?: string
@@ -271,6 +296,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           agence_id: string
           created_at?: string
@@ -297,6 +323,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -338,6 +365,7 @@ export type Database = {
           telephone: string | null
           type_dossier: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "dossiers_agence_id_fkey"

@@ -28,6 +28,9 @@ import { computeReste } from "@/lib/finance";
 import { formatDate, formatFCFA, formatNumber, todayISO } from "@/lib/format";
 import { dossierType } from "@/lib/contacts";
 import { PhoneContacts } from "./PhoneContacts";
+import { DuplicateConfirmDialog } from "./DuplicateConfirmDialog";
+import { checkDuplicates } from "@/lib/duplicate-check";
+import { duplicateMessage } from "@/lib/duplicates";
 import { parseAmount } from "@/lib/parse";
 import { DossierFormDialog } from "./DossierFormDialog";
 import { RetardBadge, StatutBadge } from "./StatusBadge";
@@ -75,12 +78,24 @@ function PaymentForm({ d, onDone }: { d: Dossier; onDone: () => void }) {
   const [montant, setMontant] = useState("");
   const [date, setDate] = useState(todayISO());
   const [saving, setSaving] = useState(false);
+  const [dup, setDup] = useState<string[] | null>(null);
   const value = parseAmount(montant);
   const preview = value ? computeReste(d.montant_total, d.montant_paye + value) : null;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!value || value <= 0) return void toast.error("Montant invalide");
+    setSaving(true);
+    try {
+      const hits = await checkDuplicates([{ key: 0, dossier_id: d.id, montant: value, date }]);
+      if (hits[0]) { setSaving(false); return setDup([`${duplicateMessage(hits[0])} (le ${formatDate(hits[0].date)}) sur ce dossier.`]); }
+    } catch (err) { setSaving(false); return void toast.error(err instanceof Error ? err.message : "Vérification impossible"); }
+    await record();
+  }
+
+  async function record() {
+    if (!value) return;
+    setDup(null);
     setSaving(true);
     const { error } = await supabase.from("remboursements").insert({
       dossier_id: d.id,
@@ -97,6 +112,7 @@ function PaymentForm({ d, onDone }: { d: Dossier; onDone: () => void }) {
 
   return (
     <form onSubmit={submit} className="space-y-4">
+      <DuplicateConfirmDialog messages={dup} onCancel={() => setDup(null)} onConfirm={() => void record()} />
       <div className="space-y-1.5">
         <Label htmlFor="p-montant">Montant remboursé (FCFA)</Label>
         <Input id="p-montant" inputMode="numeric" className="h-12 text-lg num" placeholder="ex. 50 000" value={montant} onChange={(e) => setMontant(e.target.value)} />
