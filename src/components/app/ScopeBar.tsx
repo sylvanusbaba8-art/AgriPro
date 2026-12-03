@@ -11,9 +11,9 @@ export function ScopeBar() {
   const ccOptions = cc !== "all" && !ccNames.includes(cc) ? [cc, ...ccNames] : ccNames;
 
   return (
-    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+    <div className="grid min-w-0 grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap">
       <Select value={campagneId ?? ""} onValueChange={setCampagneId}>
-        <SelectTrigger className="col-span-2 h-10 bg-card sm:w-56" aria-label="Campagne">
+        <SelectTrigger className="col-span-1 h-10 bg-card min-[360px]:col-span-2 sm:w-56" aria-label="Campagne">
           <SelectValue placeholder="Campagne" />
         </SelectTrigger>
         <SelectContent>
@@ -41,7 +41,7 @@ export function ScopeBar() {
           </SelectContent>
         </Select>
       ) : (
-        <div className="flex h-10 items-center rounded-md border bg-card px-3 text-sm text-muted-foreground sm:w-48">
+        <div className="flex h-10 min-w-0 items-center rounded-md border bg-card px-3 text-sm text-muted-foreground sm:w-48">
           Agence : <span className="ml-1 truncate font-medium text-foreground">{agenceNom ?? "—"}</span>
         </div>
       )}

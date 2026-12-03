@@ -9,9 +9,9 @@ import { StockSummary } from "./StockSummary";
 export function DossierCard({ d, onOpen }: { d: Dossier; onOpen: () => void }) {
   const pct = d.montant_total > 0 ? Math.min(100, (d.montant_paye / d.montant_total) * 100) : 0;
   return (
-    <div className="animate-rise rounded-xl border bg-card shadow-card transition-colors hover:border-primary/40">
-      <button type="button" onClick={onOpen} className="block w-full p-4 text-left">
-        <div className="flex items-start justify-between gap-2">
+    <div className="animate-rise min-w-0 rounded-xl border bg-card shadow-card transition-colors hover:border-primary/40">
+      <button type="button" onClick={onOpen} className="block w-full min-w-0 p-4 text-left">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
           <div className="min-w-0">
             <div className="truncate font-display text-base font-bold">{d.nom_client}</div>
             <div className="text-xs text-muted-foreground">
@@ -23,14 +23,14 @@ export function DossierCard({ d, onOpen }: { d: Dossier; onOpen: () => void }) {
             <RetardBadge jours={d.joursRetard} />
           </div>
         </div>
-        <div className="mt-3 flex items-end justify-between gap-2">
-          <div>
+        <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+          <div className="min-w-0">
             <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Reste à payer</div>
-            <div className={`font-display text-lg font-bold num ${d.reste_a_payer > 0 ? "" : "text-success"}`}>
+            <div className={`whitespace-normal break-words font-display text-lg font-bold num [overflow-wrap:anywhere] ${d.reste_a_payer > 0 ? "" : "text-success"}`}>
               {formatFCFA(d.reste_a_payer)}
             </div>
           </div>
-          <div className="text-right text-xs text-muted-foreground num">sur {formatFCFA(d.montant_total)}</div>
+          <div className="max-w-24 whitespace-normal break-words text-right text-xs text-muted-foreground num [overflow-wrap:anywhere]">sur {formatFCFA(d.montant_total)}</div>
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
           <div className="h-full rounded-full bg-harvest" style={{ width: `${pct}%` }} />

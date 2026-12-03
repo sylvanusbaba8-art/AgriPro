@@ -33,14 +33,14 @@ export function ImportTemplateActions() {
   };
 
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button variant="outline" onClick={() => download(new Blob(["\uFEFF", template.replace(/^\uFEFF/, "")], { type: "text/csv;charset=utf-8" }), "csv")}>
+    <div className="flex w-full min-w-0 flex-col gap-2 min-[420px]:w-auto min-[420px]:flex-row min-[420px]:flex-wrap">
+      <Button variant="outline" className="h-auto min-h-9 w-full whitespace-normal min-[420px]:w-auto" onClick={() => download(new Blob(["\uFEFF", template.replace(/^\uFEFF/, "")], { type: "text/csv;charset=utf-8" }), "csv")}>
         <Download /> Télécharger le modèle
       </Button>
-      <Button variant="outline" disabled={!excel} title={excelFailed ? "Excel indisponible ; le modèle CSV reste disponible" : "Télécharger le modèle Excel"} onClick={() => { if (excel) download(excel, "xlsx"); }}>
+      <Button variant="outline" className="h-auto min-h-9 w-full whitespace-normal min-[420px]:w-auto" disabled={!excel} title={excelFailed ? "Excel indisponible ; le modèle CSV reste disponible" : "Télécharger le modèle Excel"} onClick={() => { if (excel) download(excel, "xlsx"); }}>
         <FileSpreadsheet /> Excel
       </Button>
-      <Button variant="outline" onClick={() => {
+      <Button variant="outline" className="h-auto min-h-9 w-full whitespace-normal min-[420px]:w-auto" onClick={() => {
         if (!navigator.clipboard?.writeText) {
           toast.error("Copie indisponible dans ce navigateur. Utilisez le modèle CSV ou Excel.");
           return;

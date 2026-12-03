@@ -21,7 +21,7 @@ export function StockSummary({ d, compact = false }: { d: StockLike; compact?: b
     { icon: <Bean />, label: "soja", value: d.suivi_sacs_soja ?? 0, cls: "text-soy" },
   ];
   return (
-    <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 text-xs", compact && "gap-x-2")}>
+    <div className={cn("flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs", compact && "gap-x-2")}>
       {items.map((it) => (
         <span key={it.label} className="inline-flex items-center gap-1 num">
           <span className={cn("[&_svg]:size-3.5", it.cls)}>{it.icon}</span>
@@ -29,7 +29,7 @@ export function StockSummary({ d, compact = false }: { d: StockLike; compact?: b
         </span>
       ))}
       {d.suivi_autres_produits ? (
-        <span className="inline-flex items-center gap-1">
+        <span className="inline-flex min-w-0 max-w-full items-start gap-1 break-words [overflow-wrap:anywhere]">
           <Package className="size-3.5 text-muted-foreground" />
           {d.suivi_autres_produits}
           {d.suivi_quantite_autres ? ` (${formatNumber(d.suivi_quantite_autres)})` : ""}

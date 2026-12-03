@@ -129,7 +129,7 @@ function ImportPage() {
   const header = grid?.[0] ?? [];
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <PageHeader
         title="Import du portefeuille"
         subtitle={<>Les dossiers seront créés dans la campagne <b>{campagne.nom}</b>.</>}
@@ -142,10 +142,10 @@ function ImportPage() {
         </div>
       )}
 
-      <Tabs defaultValue="file" className="rounded-xl border bg-card p-4">
-        <TabsList>
-          <TabsTrigger value="file">Fichier CSV / Excel</TabsTrigger>
-          <TabsTrigger value="paste">Copier-coller</TabsTrigger>
+      <Tabs defaultValue="file" className="min-w-0 rounded-xl border bg-card p-3 sm:p-4">
+        <TabsList className="grid h-auto w-full grid-cols-2">
+          <TabsTrigger value="file" className="h-auto min-h-9 min-w-0 whitespace-normal px-2 text-center text-xs sm:text-sm">Fichier CSV / Excel</TabsTrigger>
+          <TabsTrigger value="paste" className="h-auto min-h-9 min-w-0 whitespace-normal px-2 text-center text-xs sm:text-sm">Copier-coller</TabsTrigger>
         </TabsList>
         <TabsContent value="file" className="pt-3">
           <label className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground hover:bg-muted/40">
@@ -195,7 +195,7 @@ function ImportPage() {
 
       {grid && (
         <>
-          <section className="rounded-xl border bg-card p-4">
+          <section className="min-w-0 rounded-xl border bg-card p-3 sm:p-4">
             <h2 className="mb-3 font-bold">Correspondance des colonnes</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {IMPORT_FIELDS.map((f) => (
@@ -223,14 +223,14 @@ function ImportPage() {
             </div>
           </section>
 
-          <section className="rounded-xl border bg-card p-4">
+          <section className="min-w-0 rounded-xl border bg-card p-3 sm:p-4">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <h2 className="mr-auto font-bold">Aperçu ({preview.length} lignes)</h2>
               <Badge variant="default"><CheckCircle2 className="mr-1 size-3" />{valid.length} valides</Badge>
               {invalid > 0 && <Badge variant="destructive"><AlertTriangle className="mr-1 size-3" />{invalid} à corriger</Badge>}
             </div>
-            <div className="max-h-[480px] overflow-auto">
-              <table className="w-full text-sm">
+            <div className="max-h-[480px] w-full min-w-0 max-w-full overflow-auto rounded-md border">
+              <table className="w-max min-w-full text-sm">
                 <thead className="sticky top-0 bg-card text-left text-xs text-muted-foreground">
                   <tr>
                     <th className="p-2">Ligne</th><th className="p-2">Client</th><th className="p-2">Montant</th>
@@ -253,7 +253,7 @@ function ImportPage() {
               </table>
               {preview.length > 300 && <p className="p-2 text-xs text-muted-foreground">Seules les 300 premières lignes sont affichées ; toutes sont vérifiées.</p>}
             </div>
-            <div className="mt-4 flex flex-wrap justify-end gap-2">
+            <div className="mt-4 flex min-w-0 flex-col-reverse gap-2 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:justify-end [&>button]:h-auto [&>button]:min-h-9 [&>button]:w-full [&>button]:whitespace-normal min-[420px]:[&>button]:w-auto">
               <Button variant="ghost" onClick={() => setGrid(null)}>Annuler</Button>
               <Button disabled={!valid.length || save.isPending} onClick={() => save.mutate()}>
                 <Upload className="size-4" /> Créer {valid.length} dossiers{invalid ? ` (ignorer ${invalid})` : ""}

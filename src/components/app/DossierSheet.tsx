@@ -118,7 +118,7 @@ function PaymentForm({ d, onDone }: { d: Dossier; onDone: () => void }) {
         <Input id="p-montant" inputMode="numeric" className="h-12 text-lg num" placeholder="ex. 50 000" value={montant} onChange={(e) => setMontant(e.target.value)} />
         {d.reste_a_payer > 0 ? (
           <div className="flex flex-wrap gap-2 pt-1">
-            <Button type="button" size="sm" variant="soft" onClick={() => setMontant(String(d.reste_a_payer))}>
+            <Button type="button" size="sm" variant="soft" className="h-auto min-h-8 whitespace-normal" onClick={() => setMontant(String(d.reste_a_payer))}>
               Solder ({formatFCFA(d.reste_a_payer)})
             </Button>
           </div>
@@ -130,7 +130,7 @@ function PaymentForm({ d, onDone }: { d: Dossier; onDone: () => void }) {
       </div>
       {preview != null ? (
         <div className="rounded-lg border bg-surface p-3 text-sm">
-          Nouveau reste à payer : <strong className="num">{formatFCFA(preview)}</strong>
+          Nouveau reste à payer : <strong className="whitespace-normal break-words num [overflow-wrap:anywhere]">{formatFCFA(preview)}</strong>
           {preview === 0 ? <span className="ml-2 text-success">→ dossier soldé</span> : null}
           {value && value > d.reste_a_payer ? (
             <div className="mt-1 text-xs text-warning">Ce montant dépasse le reste à payer.</div>
@@ -199,7 +199,7 @@ function SuiviForm({ d, last, onDone }: { d: Dossier; last?: Suivi | undefined; 
           <Input id="s-date" type="date" className="h-11" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} />
         </div>
       ) : null}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="s-mais">Sacs de maïs</Label>
           <Input id="s-mais" inputMode="numeric" className="h-12 text-lg num" value={f.mais} onChange={(e) => setF({ ...f, mais: e.target.value.replace(/\D/g, "") })} />
@@ -273,10 +273,10 @@ export function DossierSheet({ d, onOpenChange }: { d: Dossier | null; onOpenCha
 
   return (
     <Sheet open={!!d} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full overflow-y-auto p-0 sm:max-w-lg">
+      <SheetContent side="right" className="h-dvh w-full min-w-0 max-w-full overflow-y-auto overflow-x-hidden p-0 sm:max-w-lg">
         {d ? (
           <>
-            <SheetHeader className="border-b bg-surface p-5 text-left">
+            <SheetHeader className="min-w-0 border-b bg-surface p-4 text-left sm:p-5">
               <div className="flex flex-wrap items-center gap-2 pr-8">
                 <StatutBadge statut={d.statutEffectif} />
                 <RetardBadge jours={d.joursRetard} />
@@ -287,17 +287,17 @@ export function DossierSheet({ d, onOpenChange }: { d: Dossier | null; onOpenCha
                 {" · "}{dossierType(d) === "GROUPEMENT" ? "Groupement" : "Individuel"}
               </SheetDescription>
               <div className="grid grid-cols-3 gap-2 pt-2 text-center">
-                <div className="rounded-lg bg-card p-2">
+                <div className="min-w-0 rounded-lg bg-card p-2">
                   <div className="text-[10px] uppercase text-muted-foreground">Total</div>
-                  <div className="text-sm font-bold num">{formatNumber(d.montant_total)}</div>
+                  <div className="whitespace-normal break-words text-xs font-bold num [overflow-wrap:anywhere] min-[380px]:text-sm">{formatNumber(d.montant_total)}</div>
                 </div>
-                <div className="rounded-lg bg-card p-2">
+                <div className="min-w-0 rounded-lg bg-card p-2">
                   <div className="text-[10px] uppercase text-muted-foreground">Payé</div>
-                  <div className="text-sm font-bold text-success num">{formatNumber(d.montant_paye)}</div>
+                  <div className="whitespace-normal break-words text-xs font-bold text-success num [overflow-wrap:anywhere] min-[380px]:text-sm">{formatNumber(d.montant_paye)}</div>
                 </div>
-                <div className="rounded-lg bg-card p-2">
+                <div className="min-w-0 rounded-lg bg-card p-2">
                   <div className="text-[10px] uppercase text-muted-foreground">Reste</div>
-                  <div className="text-sm font-bold text-primary num">{formatNumber(d.reste_a_payer)}</div>
+                  <div className="whitespace-normal break-words text-xs font-bold text-primary num [overflow-wrap:anywhere] min-[380px]:text-sm">{formatNumber(d.reste_a_payer)}</div>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 pt-2 text-xs text-muted-foreground">
@@ -314,18 +314,18 @@ export function DossierSheet({ d, onOpenChange }: { d: Dossier | null; onOpenCha
               <PhoneContacts d={d} />
             </SheetHeader>
 
-            <div className="p-5">
+            <div className="min-w-0 p-4 sm:p-5">
               <div className="mb-4 rounded-lg border p-3">
                 <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Stocks observés</div>
                 <StockSummary d={d} />
-                {d.suivi_observations ? <p className="mt-2 text-sm text-muted-foreground">« {d.suivi_observations} »</p> : null}
+                {d.suivi_observations ? <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted-foreground [overflow-wrap:anywhere]">« {d.suivi_observations} »</p> : null}
               </div>
 
               <Tabs value={tab} onValueChange={setTab}>
                 <TabsList className="grid w-full grid-cols-3">
-                  <TabsTrigger value="paiement">Versement</TabsTrigger>
-                  <TabsTrigger value="suivi">Suivi terrain</TabsTrigger>
-                  <TabsTrigger value="historique">Historique</TabsTrigger>
+                  <TabsTrigger value="paiement" className="min-w-0 whitespace-normal px-1 text-xs sm:px-3 sm:text-sm">Versement</TabsTrigger>
+                  <TabsTrigger value="suivi" className="min-w-0 whitespace-normal px-1 text-xs sm:px-3 sm:text-sm">Suivi terrain</TabsTrigger>
+                  <TabsTrigger value="historique" className="min-w-0 whitespace-normal px-1 text-xs sm:px-3 sm:text-sm">Historique</TabsTrigger>
                 </TabsList>
                 <TabsContent value="paiement" className="pt-4">
                   <PaymentForm d={d} onDone={refresh} />
@@ -341,8 +341,8 @@ export function DossierSheet({ d, onOpenChange }: { d: Dossier | null; onOpenCha
                     {history.data?.remboursements.length ? (
                       <ul className="divide-y rounded-lg border">
                         {history.data.remboursements.map((r) => (
-                          <li key={r.id} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
-                            <div>
+                          <li key={r.id} className="flex min-w-0 items-center justify-between gap-2 px-3 py-2 text-sm">
+                            <div className="min-w-0 break-words [overflow-wrap:anywhere]">
                               <div className="font-semibold num">{formatFCFA(Number(r.montant))}</div>
                               <div className="text-xs text-muted-foreground">
                                 {formatDate(r.date_paiement)} · {r.mode_saisie === "IMPORT_LOT" ? `Lot ${r.reference_lot ?? ""}` : "Individuel"}
@@ -391,7 +391,7 @@ export function DossierSheet({ d, onOpenChange }: { d: Dossier | null; onOpenCha
                               {s.sacs_mais} sacs maïs · {s.sacs_soja} sacs soja
                               {s.autres_produits ? ` · ${s.autres_produits}${s.quantite_autres ? ` (${s.quantite_autres})` : ""}` : ""}
                             </div>
-                            {s.observations ? <div className="text-xs">« {s.observations} »</div> : null}
+                            {s.observations ? <div className="whitespace-pre-wrap break-words text-xs [overflow-wrap:anywhere]">« {s.observations} »</div> : null}
                           </li>
                         ))}
                       </ul>

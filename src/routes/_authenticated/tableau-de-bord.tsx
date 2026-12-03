@@ -68,7 +68,7 @@ function Dashboard() {
   const slug = (campagne?.nom ?? "campagne").replace(/\s+/g, "-");
 
   return (
-    <div>
+    <div className="min-w-0">
       <PageHeader
         title="Tableau de bord"
         subtitle={`${campagne?.nom ?? ""} · ${formatNumber(k.nbDossiers)} dossiers · au ${formatDate(today)}`}
@@ -95,8 +95,8 @@ function Dashboard() {
         </EmptyState>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-            <KpiCard className="col-span-2 lg:col-span-1" label="Portefeuille attendu" value={formatFCFA(k.totalAttendu)} icon={<Wallet />} hint={`${formatNumber(k.nbDossiers)} dossiers`} />
+          <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 lg:grid-cols-5">
+            <KpiCard className="col-span-1 min-[360px]:col-span-2 lg:col-span-1" label="Portefeuille attendu" value={formatFCFA(k.totalAttendu)} icon={<Wallet />} hint={`${formatNumber(k.nbDossiers)} dossiers`} />
             <KpiCard label="Total recouvré" tone="success" value={formatFCFA(k.totalRecouvre)} icon={<Banknote />} hint={`Taux : ${formatPercent(k.tauxRecouvrement)}`} />
             <KpiCard label="Reste à recouvrer" tone="primary" value={formatFCFA(k.resteARecouvrer)} icon={<PiggyBank />} hint={`${formatNumber(k.nbSoldes)} dossiers soldés`} />
             <KpiCard label="Montant en retard (PAR)" tone="danger" value={formatFCFA(k.montantEnRetard)} icon={<AlertTriangle />} hint={`${formatNumber(k.nbEnRetard)} dossiers · ${formatPercent(k.totalAttendu ? (k.montantEnRetard / k.totalAttendu) * 100 : 0)} du portefeuille`} />
@@ -114,8 +114,8 @@ function Dashboard() {
           </div>
 
           <section className="mt-6">
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="text-xl font-bold">Par chargé de crédit</h2>
+            <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+              <h2 className="min-w-0 break-words text-xl font-bold">Par chargé de crédit</h2>
               <Button size="sm" variant="ghost" onClick={() => downloadCSV(byCC, CC_COLUMNS, `recap-cc-${slug}-${today}.csv`)}>
                 <Download /> CSV
               </Button>
@@ -125,22 +125,22 @@ function Dashboard() {
             <div className="grid gap-3 md:hidden">
               {byCC.map((r) => (
                 <div key={r.cc} className="rounded-xl border bg-card p-4 shadow-card">
-                  <div className="flex items-center justify-between">
-                    <div className="font-display font-bold">{r.cc}</div>
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+                    <div className="min-w-0 break-words font-display font-bold [overflow-wrap:anywhere]">{r.cc}</div>
                     <div className="text-xs text-muted-foreground">{r.nbDossiers} dossiers</div>
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
                     <div>
                       <div className="text-muted-foreground">Recouvré</div>
-                      <div className="font-semibold text-success num">{formatFCFA(r.totalRecouvre)}</div>
+                      <div className="whitespace-normal break-words font-semibold text-success num [overflow-wrap:anywhere]">{formatFCFA(r.totalRecouvre)}</div>
                     </div>
                     <div>
                       <div className="text-muted-foreground">Reste</div>
-                      <div className="font-semibold num">{formatFCFA(r.resteARecouvrer)}</div>
+                      <div className="whitespace-normal break-words font-semibold num [overflow-wrap:anywhere]">{formatFCFA(r.resteARecouvrer)}</div>
                     </div>
                     <div>
                       <div className="text-muted-foreground">En retard</div>
-                      <div className="font-semibold text-destructive num">{formatFCFA(r.montantEnRetard)}</div>
+                      <div className="whitespace-normal break-words font-semibold text-destructive num [overflow-wrap:anywhere]">{formatFCFA(r.montantEnRetard)}</div>
                     </div>
                     <div>
                       <div className="text-muted-foreground">Taux · Suivis</div>

@@ -82,7 +82,7 @@ function Page() {
   }
 
   return (
-    <div>
+    <div className="min-w-0">
       <PageHeader title="Clients en retard"
         subtitle={`${formatNumber(list.length)} dossier(s) · Reste dû : ${formatFCFA(total)}`}
         actions={<>
@@ -133,11 +133,11 @@ function Page() {
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs text-muted-foreground lg:hidden">Reste dû</div>
-                  <strong className="break-words text-base num">{formatFCFA(d.reste_a_payer)}</strong>
+                  <strong className="whitespace-normal break-words text-base num [overflow-wrap:anywhere]">{formatFCFA(d.reste_a_payer)}</strong>
                 </div>
                 <div className="min-w-0 space-y-2 break-words">
                   <StockSummary d={d} />
-                  {d.suivi_observations ? <p className="whitespace-pre-wrap text-xs text-muted-foreground">{d.suivi_observations}</p> : null}
+                  {d.suivi_observations ? <p className="whitespace-pre-wrap break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">{d.suivi_observations}</p> : null}
                 </div>
               </li>;
             })}

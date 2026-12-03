@@ -36,7 +36,7 @@ const FEATURES = [
 function Index() {
   const { user } = useAuth();
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen w-full min-w-0 overflow-x-clip">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-8">
         <Logo />
         <ThemeToggle />

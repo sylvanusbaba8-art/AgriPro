@@ -97,26 +97,26 @@ export function DossierFormDialog({ trigger, dossier }: { trigger: ReactNode; do
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="max-h-[92vh] overflow-y-auto">
+      <DialogContent className="min-w-0">
         <DialogHeader>
           <DialogTitle>{dossier ? "Modifier le dossier" : "Nouveau dossier"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <Label htmlFor="d-nom">Nom du client *</Label>
             <Input id="d-nom" className="h-11" value={form.nom} onChange={set("nom")} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
+          <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
+            <div className="min-w-0 space-y-1.5">
               <Label htmlFor="d-tel">Téléphone</Label>
               <Input id="d-tel" type="tel" className="h-11" value={form.tel} onChange={set("tel")} />
             </div>
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <Label htmlFor="d-code">Code dossier</Label>
               <Input id="d-code" className="h-11" placeholder="Auto" value={form.code} onChange={set("code")} />
             </div>
           </div>
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <Label htmlFor="d-type">Type de dossier</Label>
             <Select value={form.type} onValueChange={(v) => {
               if (v === "AUTO" || v === "INDIVIDUEL" || v === "GROUPEMENT") setForm((f) => ({ ...f, type: v }));
@@ -130,17 +130,17 @@ export function DossierFormDialog({ trigger, dossier }: { trigger: ReactNode; do
             </Select>
             {form.tel.trim() ? <PhoneContacts d={{ nom_client: form.nom, telephone: form.tel, type_dossier: form.type === "AUTO" ? null : form.type }} /> : null}
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
+          <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
+            <div className="min-w-0 space-y-1.5">
               <Label htmlFor="d-montant">Montant total (FCFA) *</Label>
               <Input id="d-montant" inputMode="numeric" className="h-11" value={form.montant} onChange={set("montant")} />
             </div>
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <Label htmlFor="d-ech">Échéance *</Label>
               <Input id="d-ech" type="date" className="h-11" value={form.echeance} onChange={set("echeance")} />
             </div>
           </div>
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <Label htmlFor="d-cc">Chargé de crédit</Label>
             <Input id="d-cc" className="h-11" list="cc-list" value={form.cc} onChange={set("cc")} disabled={ownPortfolioOnly} />
             <datalist id="cc-list">
@@ -150,7 +150,7 @@ export function DossierFormDialog({ trigger, dossier }: { trigger: ReactNode; do
             </datalist>
           </div>
           {canChooseAgence ? (
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <Label>Agence *</Label>
               <Select value={form.agence} onValueChange={(v) => setForm((f) => ({ ...f, agence: v }))}>
                 <SelectTrigger className="h-11">

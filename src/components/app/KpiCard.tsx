@@ -24,13 +24,13 @@ export function KpiCard({
     warning: "text-warning",
   }[tone];
   return (
-    <div className={cn("animate-rise rounded-xl border bg-card p-4 shadow-card", className)}>
-      <div className="flex items-center justify-between gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        <span>{label}</span>
-        {icon ? <span className={cn("[&_svg]:size-4", toneClass)}>{icon}</span> : null}
+    <div className={cn("animate-rise min-w-0 rounded-xl border bg-card p-4 shadow-card", className)}>
+      <div className="flex items-start justify-between gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <span className="min-w-0 break-words">{label}</span>
+        {icon ? <span className={cn("shrink-0 [&_svg]:size-4", toneClass)}>{icon}</span> : null}
       </div>
-      <div className={cn("mt-2 font-display text-xl font-bold num sm:text-2xl", toneClass)}>{value}</div>
-      {hint ? <div className="mt-1 text-xs text-muted-foreground">{hint}</div> : null}
+      <div className={cn("mt-2 whitespace-normal break-words font-display text-lg font-bold num [overflow-wrap:anywhere] min-[380px]:text-xl sm:text-2xl", toneClass)}>{value}</div>
+      {hint ? <div className="mt-1 break-words text-xs text-muted-foreground">{hint}</div> : null}
     </div>
   );
 }

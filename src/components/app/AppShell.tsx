@@ -186,13 +186,13 @@ function Gates({ children }: { children: ReactNode }) {
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <ScopeProvider>
-      <div className="min-h-screen pb-16">
+      <div className="min-h-screen w-full min-w-0 overflow-x-clip pb-16">
         <Header />
         <Gates>
-          <div className="mx-auto max-w-7xl px-3 pt-4 sm:px-6">
+          <div className="mx-auto w-full min-w-0 max-w-7xl px-3 pt-4 sm:px-6">
             <ScopeBar />
           </div>
-          <main className="mx-auto max-w-7xl px-3 pt-5 sm:px-6">{children}</main>
+          <main className="mx-auto w-full min-w-0 max-w-7xl px-3 pt-5 sm:px-6">{children}</main>
         </Gates>
       </div>
     </ScopeProvider>

@@ -187,13 +187,21 @@
 }
 
 @layer base {
-  * {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
     border-color: var(--color-border);
   }
   html {
+    max-width: 100%;
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }
   body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
     background-color: var(--color-background);
     background-image: var(--gradient-field);
     background-attachment: fixed;

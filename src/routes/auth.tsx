@@ -107,7 +107,7 @@ function AuthPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen w-full min-w-0 flex-col overflow-x-clip">
       <div className="flex items-center justify-between px-4 py-3 sm:px-8">
         <Link to="/">
           <Logo />

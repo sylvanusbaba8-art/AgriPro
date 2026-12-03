@@ -120,13 +120,13 @@ function BatchPage({ campagneNom }: { campagneNom: string }) {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <PageHeader title="Remboursements groupés" subtitle={<>Campagne : <b>{campagneNom}</b></>} />
       {dossiersQ.isError && <div role="alert" className="flex flex-wrap items-center gap-2 text-destructive">Impossible de charger les dossiers.<Button variant="outline" onClick={() => void dossiersQ.refetch()}><RefreshCw />Réessayer</Button></div>}
       <DuplicateConfirmDialog messages={dup} onCancel={() => setDup(null)} onConfirm={() => { setDup(null); save.mutate(); }} />
       <fieldset disabled={save.isPending} className="min-w-0 space-y-6">
-        <Tabs defaultValue="paste">
-          <TabsList><TabsTrigger value="paste">Copier-coller</TabsTrigger><TabsTrigger value="file">Fichier CSV / Excel</TabsTrigger></TabsList>
+        <Tabs defaultValue="paste" className="min-w-0">
+          <TabsList className="grid h-auto w-full grid-cols-2"><TabsTrigger value="paste" className="h-auto min-h-9 min-w-0 whitespace-normal px-2 text-center text-xs sm:text-sm">Copier-coller</TabsTrigger><TabsTrigger value="file" className="h-auto min-h-9 min-w-0 whitespace-normal px-2 text-center text-xs sm:text-sm">Fichier CSV / Excel</TabsTrigger></TabsList>
           <TabsContent value="paste" className="space-y-3 pt-3">
             <Textarea aria-label="Liste des versements" rows={7} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={"Identifiant\tMontant versé\tDate\nAGR-00001\t50 000\t26/11/2026\nKoffi Adjovi\t25 000\t"} />
             <Button disabled={!paste.trim()} onClick={() => { try { load(parseDelimited(paste), "Copier-coller"); } catch (e) { toast.error(e instanceof Error ? e.message : "Texte illisible"); } }}>Vérifier les lignes</Button>
@@ -163,8 +163,8 @@ function BatchPage({ campagneNom }: { campagneNom: string }) {
           <section className="space-y-4 border-t pt-5">
             <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-bold">Vérification — {preview.length} lignes</h2><span className="text-sm text-muted-foreground">{eligible.length} correspondances · {preview.length - eligible.length} à corriger</span></div>
             {dossiersQ.isLoading && <p role="status">Chargement des dossiers…</p>}
-            <div className="max-h-[600px] overflow-auto rounded-lg border">
-              <table className="w-full text-left text-sm">
+            <div className="max-h-[600px] w-full min-w-0 max-w-full overflow-auto rounded-lg border">
+              <table className="w-max min-w-full text-left text-sm">
                 <thead className="sticky top-0 bg-card text-xs text-muted-foreground"><tr>
                   <th className="p-3"><Checkbox aria-label="Confirmer toutes les lignes valides" disabled={!eligible.length || dossiersQ.isError || dossiersQ.isLoading} checked={selected.length === eligible.length && eligible.length > 0 ? true : selected.length > 0 ? "indeterminate" : false} onCheckedChange={(value) => setConfirmed(value === true ? new Set(eligible.map((p) => p.line.record)) : new Set())} /></th>
                   <th className="p-3">Ligne / Identifiant</th><th className="p-3">Correspondance</th><th className="p-3 whitespace-nowrap">Ancien reste</th><th className="p-3 whitespace-nowrap">Montant versé</th><th className="p-3 whitespace-nowrap">Nouveau reste</th><th className="p-3">Date</th><th className="p-3">État</th>
@@ -181,9 +181,9 @@ function BatchPage({ campagneNom }: { campagneNom: string }) {
                 </tr>)}</tbody>
               </table>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="text-sm"><b>{selected.length} lignes confirmées</b><div className="num text-muted-foreground">Total : {formatFCFA(total)}</div></div>
-              <div className="flex flex-wrap gap-2"><Button variant="ghost" onClick={() => { setGrid(null); setConfirmed(new Set()); }}>Annuler</Button><Button disabled={!selected.length || save.isPending || checking || dossiersQ.isLoading || dossiersQ.isError} onClick={() => void requestSave()}><Banknote />{checking ? "Vérification…" : save.isPending ? "Enregistrement…" : `Enregistrer ${selected.length} versements`}</Button></div>
+            <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+              <div className="min-w-0 break-words text-sm"><b>{selected.length} lignes confirmées</b><div className="whitespace-normal break-words num text-muted-foreground [overflow-wrap:anywhere]">Total : {formatFCFA(total)}</div></div>
+              <div className="flex min-w-0 flex-col-reverse gap-2 min-[420px]:flex-row min-[420px]:flex-wrap [&>button]:h-auto [&>button]:min-h-9 [&>button]:w-full [&>button]:whitespace-normal min-[420px]:[&>button]:w-auto"><Button variant="ghost" onClick={() => { setGrid(null); setConfirmed(new Set()); }}>Annuler</Button><Button disabled={!selected.length || save.isPending || checking || dossiersQ.isLoading || dossiersQ.isError} onClick={() => void requestSave()}><Banknote />{checking ? "Vérification…" : save.isPending ? "Enregistrement…" : `Enregistrer ${selected.length} versements`}</Button></div>
             </div>
           </section>
         </>}

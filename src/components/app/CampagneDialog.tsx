@@ -43,21 +43,21 @@ export function CampagneDialog({ trigger, onCreated }: { trigger: ReactNode; onC
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent>
+      <DialogContent className="min-w-0">
         <DialogHeader>
           <DialogTitle>Nouvelle campagne agricole</DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <Label htmlFor="c-nom">Nom</Label>
             <Input id="c-nom" value={nom} onChange={(e) => setNom(e.target.value)} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
+          <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
+            <div className="min-w-0 space-y-1.5">
               <Label htmlFor="c-debut">Début</Label>
               <Input id="c-debut" type="date" value={debut} onChange={(e) => setDebut(e.target.value)} />
             </div>
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <Label htmlFor="c-fin">Fin</Label>
               <Input id="c-fin" type="date" value={fin} onChange={(e) => setFin(e.target.value)} />
             </div>

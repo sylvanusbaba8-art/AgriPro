@@ -15,4 +15,5 @@
 - [x] Modèle d’import : bouton de téléchargement visible, exemples couvrant les individuels et tous les groupements, validation du fichier et essai du téléchargement sur téléphone avec un compte de test
 - [x] Corriger le téléchargement du modèle : fichier en mémoire, partage mobile, Excel et copie de secours ; CSV/Excel et presse-papier vérifiés avec un compte temporaire, 47 tests réussis.
 
-- [ ] Terminer la hiérarchie : Super Admin, agences multiples, administration, restrictions import et vérification des cinq rôles.
+- [x] Hiérarchie : Super Admin, agences multiples, administration, restrictions import et vérification des cinq rôles.
+- [x] Responsive mobile dès 320 px : pages, fiches, formulaires, fenêtres et tableaux vérifiés à 320/375 px avec un compte temporaire ; défilement horizontal isolé aux aperçus, 57 tests réussis.

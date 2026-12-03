@@ -68,7 +68,7 @@ function Page() {
       </EmptyState>
     );
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-8">
       <PageHeader title="Administration" subtitle="Agences, comptes utilisateurs et rôles." />
       <Agences />
       <DuplicateSetting />
@@ -100,7 +100,7 @@ function DuplicateSetting() {
     <section className="border-t pt-5">
       <h2 className="mb-1 text-lg font-bold">Anti-doublon des versements</h2>
       <p className="mb-3 text-sm text-muted-foreground">Alerte si un même montant a déjà été encaissé sur le même dossier dans ce délai (0 = désactivé).</p>
-      <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+      <form className="flex min-w-0 flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         <Input aria-label="Délai anti-doublon en jours" type="number" min={0} max={365} className="w-28" value={value} onChange={(e) => setJours(e.target.value)} />
         <span className="text-sm">jours</span>
         <Button type="submit" disabled={save.isPending}>Enregistrer</Button>
@@ -139,7 +139,7 @@ function Agences() {
     <section className="border-t pt-5">
       <h2 className="mb-3 flex items-center gap-2 text-lg font-bold"><Building2 className="size-5" /> Agences</h2>
       <form
-        className="mb-4 flex gap-2"
+        className="mb-4 flex min-w-0 gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           save.mutate({ nom });
@@ -153,7 +153,7 @@ function Agences() {
       ) : (
         <ul className="divide-y">
           {agences.map((a) => (
-            <li key={a.id} className="flex items-center gap-2 py-2">
+            <li key={a.id} className="flex min-w-0 items-center gap-2 py-2">
               {editId === a.id ? (
                 <>
                   <Input value={editNom} onChange={(e) => setEditNom(e.target.value)} autoFocus />
