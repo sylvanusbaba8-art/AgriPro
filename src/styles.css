@@ -251,3 +251,48 @@
 @utility animate-rise {
   animation: rise 0.35s ease-out both;
 }
+
+.followup-table th, .followup-table td {
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+@media screen and (max-width: 767px) {
+  .followup-table, .followup-table tbody, .followup-table tfoot { display: block; }
+  .followup-table thead { display: none; }
+  .followup-table tr { display: block; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: 8px; }
+  .followup-table td { display: block; width: 100%; border: 0; border-bottom: 1px solid var(--border); }
+  .followup-table td:last-child { border-bottom: 0; }
+  .followup-table td::before { content: attr(data-label); display: block; margin-bottom: 0.3rem; font-weight: 600; color: var(--muted-foreground); }
+}
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body:has(.followup-report) {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.15 0 0);
+    --muted-foreground: oklch(0.4 0 0);
+    --border: oklch(0.72 0 0);
+    --surface: oklch(0.96 0 0);
+    background: var(--background);
+    color: var(--foreground);
+    overflow: visible;
+  }
+  body:has(.followup-report) .app-shell > header,
+  body:has(.followup-report) .app-scope,
+  body:has(.followup-report) .report-controls,
+  body:has(.followup-report) [data-sonner-toaster],
+  body:has(.followup-report) [data-slot="popover-content"] { display: none !important; }
+  body:has(.followup-report) .app-shell { min-height: 0; padding: 0; overflow: visible; }
+  body:has(.followup-report) main { max-width: none; padding: 0; }
+  .followup-report { font-family: var(--font-sans); font-size: 10pt; }
+  .followup-report h1 { font-size: 19pt; letter-spacing: 0; }
+  .report-heading, .report-summary, .report-signatures, .followup-table tr { break-inside: avoid; page-break-inside: avoid; }
+  .report-summary { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .report-summary dd { font-size: 12pt; }
+  .report-signatures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .followup-table { font-size: 8pt; }
+  .followup-table thead { display: table-header-group; }
+  .followup-table tfoot { display: table-row-group; }
+  .followup-table th, .followup-table td { padding: 5pt; }
+}

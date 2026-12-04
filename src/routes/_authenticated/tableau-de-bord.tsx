@@ -73,9 +73,12 @@ function Dashboard() {
         title="Tableau de bord"
         subtitle={`${campagne?.nom ?? ""} · ${formatNumber(k.nbDossiers)} dossiers · au ${formatDate(today)}`}
         actions={
+          <>
+          <Button asChild variant="outline"><Link to="/rapport-suivis"><ClipboardCheck /> Rapport des suivis effectués</Link></Button>
           <Button variant="outline" disabled={!dossiers.length} onClick={() => downloadCSV(dossiers, ETAT_COLUMNS, `etat-recouvrement-${slug}-${today}.csv`)}>
             <Download /> Export CSV de l'état
           </Button>
+          </>
         }
       />
 

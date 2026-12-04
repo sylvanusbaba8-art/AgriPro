@@ -16,6 +16,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdministrationRouteImport } from './routes/_authenticated/administration'
 import { Route as AuthenticatedDossiersRouteImport } from './routes/_authenticated/dossiers'
 import { Route as AuthenticatedImportRouteImport } from './routes/_authenticated/import'
+import { Route as AuthenticatedRapportSuivisRouteImport } from './routes/_authenticated/rapport-suivis'
 import { Route as AuthenticatedRemboursementsRouteImport } from './routes/_authenticated/remboursements'
 import { Route as AuthenticatedRetardsRouteImport } from './routes/_authenticated/retards'
 import { Route as AuthenticatedTableauDeBordRouteImport } from './routes/_authenticated/tableau-de-bord'
@@ -55,6 +56,12 @@ const AuthenticatedImportRoute = AuthenticatedImportRouteImport.update({
   path: '/import',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedRapportSuivisRoute =
+  AuthenticatedRapportSuivisRouteImport.update({
+    id: '/rapport-suivis',
+    path: '/rapport-suivis',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedRemboursementsRoute =
   AuthenticatedRemboursementsRouteImport.update({
     id: '/remboursements',
@@ -80,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/administration': typeof AuthenticatedAdministrationRoute
   '/dossiers': typeof AuthenticatedDossiersRoute
   '/import': typeof AuthenticatedImportRoute
+  '/rapport-suivis': typeof AuthenticatedRapportSuivisRoute
   '/remboursements': typeof AuthenticatedRemboursementsRoute
   '/retards': typeof AuthenticatedRetardsRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
@@ -91,6 +99,7 @@ export interface FileRoutesByTo {
   '/administration': typeof AuthenticatedAdministrationRoute
   '/dossiers': typeof AuthenticatedDossiersRoute
   '/import': typeof AuthenticatedImportRoute
+  '/rapport-suivis': typeof AuthenticatedRapportSuivisRoute
   '/remboursements': typeof AuthenticatedRemboursementsRoute
   '/retards': typeof AuthenticatedRetardsRoute
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
@@ -104,6 +113,7 @@ export interface FileRoutesById {
   '/_authenticated/administration': typeof AuthenticatedAdministrationRoute
   '/_authenticated/dossiers': typeof AuthenticatedDossiersRoute
   '/_authenticated/import': typeof AuthenticatedImportRoute
+  '/_authenticated/rapport-suivis': typeof AuthenticatedRapportSuivisRoute
   '/_authenticated/remboursements': typeof AuthenticatedRemboursementsRoute
   '/_authenticated/retards': typeof AuthenticatedRetardsRoute
   '/_authenticated/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/administration'
     | '/dossiers'
     | '/import'
+    | '/rapport-suivis'
     | '/remboursements'
     | '/retards'
     | '/tableau-de-bord'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/administration'
     | '/dossiers'
     | '/import'
+    | '/rapport-suivis'
     | '/remboursements'
     | '/retards'
     | '/tableau-de-bord'
@@ -140,6 +152,7 @@ export interface FileRouteTypes {
     | '/_authenticated/administration'
     | '/_authenticated/dossiers'
     | '/_authenticated/import'
+    | '/_authenticated/rapport-suivis'
     | '/_authenticated/remboursements'
     | '/_authenticated/retards'
     | '/_authenticated/tableau-de-bord'
@@ -203,6 +216,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedImportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/rapport-suivis': {
+      id: '/_authenticated/rapport-suivis'
+      path: '/rapport-suivis'
+      fullPath: '/rapport-suivis'
+      preLoaderRoute: typeof AuthenticatedRapportSuivisRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/remboursements': {
       id: '/_authenticated/remboursements'
       path: '/remboursements'
@@ -231,6 +251,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdministrationRoute: typeof AuthenticatedAdministrationRoute
   AuthenticatedDossiersRoute: typeof AuthenticatedDossiersRoute
   AuthenticatedImportRoute: typeof AuthenticatedImportRoute
+  AuthenticatedRapportSuivisRoute: typeof AuthenticatedRapportSuivisRoute
   AuthenticatedRemboursementsRoute: typeof AuthenticatedRemboursementsRoute
   AuthenticatedRetardsRoute: typeof AuthenticatedRetardsRoute
   AuthenticatedTableauDeBordRoute: typeof AuthenticatedTableauDeBordRoute
@@ -240,6 +261,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdministrationRoute: AuthenticatedAdministrationRoute,
   AuthenticatedDossiersRoute: AuthenticatedDossiersRoute,
   AuthenticatedImportRoute: AuthenticatedImportRoute,
+  AuthenticatedRapportSuivisRoute: AuthenticatedRapportSuivisRoute,
   AuthenticatedRemboursementsRoute: AuthenticatedRemboursementsRoute,
   AuthenticatedRetardsRoute: AuthenticatedRetardsRoute,
   AuthenticatedTableauDeBordRoute: AuthenticatedTableauDeBordRoute,

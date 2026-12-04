@@ -1,5 +1,7 @@
 # AgriRecouvrement Pro — roadmap
 
+- [x] Rapport des suivis effectués : période libre, périmètre partagé, synthèse, tableau et impression/PDF ; 61 tests réussis, vérification connectée avec suivi temporaire, calendrier et impression validés, mobile 320/360 px sans débordement ; exemples de test supprimés.
+
 - [x] Téléphones multiples : chaîne brute unique, rôles automatiques, liens d’appel séparés, type Individuel/Groupement à la création et dans les filtres ; 43 tests réussis et vérification connectée CSV/Excel, création, fiche et retards sur ordinateur/téléphone
 
 - [x] Base de données : agences, campagnes, profils, rôles, dossiers, suivis terrain, remboursements (+ règles d'accès)
