@@ -150,6 +150,52 @@ export type Database = {
           },
         ]
       }
+      membres_groupement: {
+        Row: {
+          created_at: string
+          dossier_id: string
+          id: string
+          nom: string
+          part_credit: number
+          role: string
+          telephone: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dossier_id: string
+          id?: string
+          nom: string
+          part_credit?: number
+          role?: string
+          telephone?: string | null
+        }
+        Update: {
+          created_at?: string
+          dossier_id?: string
+          id?: string
+          nom?: string
+          part_credit?: number
+          role?: string
+          telephone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "membres_groupement_dossier_id_fkey"
+            columns: ["dossier_id"]
+            isOneToOne: false
+            referencedRelation: "dossiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "membres_groupement_dossier_id_fkey"
+            columns: ["dossier_id"]
+            isOneToOne: false
+            referencedRelation: "dossiers_vue"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           agence_id: string | null

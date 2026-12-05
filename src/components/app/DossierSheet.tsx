@@ -35,6 +35,7 @@ import { parseAmount } from "@/lib/parse";
 import { DossierFormDialog } from "./DossierFormDialog";
 import { RetardBadge, StatutBadge } from "./StatusBadge";
 import { StockSummary } from "./StockSummary";
+import { GroupMembers } from "./GroupMembers";
 
 const AUTRES = ["Coton", "Karité", "Niébé", "Arachide", "Igname", "Manioc", "Riz", "Sorgho"];
 
@@ -322,11 +323,13 @@ export function DossierSheet({ d, onOpenChange }: { d: Dossier | null; onOpenCha
               </div>
 
               <Tabs value={tab} onValueChange={setTab}>
-                <TabsList className="grid w-full grid-cols-3">
+                <TabsList className={dossierType(d) === "GROUPEMENT" ? "grid h-auto min-h-10 w-full grid-cols-2 gap-1" : "grid w-full grid-cols-3"}>
                   <TabsTrigger value="paiement" className="min-w-0 whitespace-normal px-1 text-xs sm:px-3 sm:text-sm">Versement</TabsTrigger>
                   <TabsTrigger value="suivi" className="min-w-0 whitespace-normal px-1 text-xs sm:px-3 sm:text-sm">Suivi terrain</TabsTrigger>
                   <TabsTrigger value="historique" className="min-w-0 whitespace-normal px-1 text-xs sm:px-3 sm:text-sm">Historique</TabsTrigger>
+                  {dossierType(d) === "GROUPEMENT" ? <TabsTrigger value="membres" className="min-w-0 whitespace-normal px-1 text-xs sm:px-3 sm:text-sm">Membres</TabsTrigger> : null}
                 </TabsList>
+                {dossierType(d) === "GROUPEMENT" ? <TabsContent value="membres" className="pt-4"><GroupMembers key={d.id} d={d} /></TabsContent> : null}
                 <TabsContent value="paiement" className="pt-4">
                   <PaymentForm d={d} onDone={refresh} />
                 </TabsContent>
