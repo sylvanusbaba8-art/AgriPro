@@ -278,6 +278,71 @@ export type Database = {
           },
         ]
       }
+      suivi_membres: {
+        Row: {
+          autres_produits: string | null
+          id: string
+          membre_id: string | null
+          nom: string
+          observations: string | null
+          quantite_autres: number
+          role: string
+          sacs_mais: number
+          sacs_soja: number
+          suivi_id: string
+          visite: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          autres_produits?: string | null
+          id?: string
+          membre_id?: string | null
+          nom: string
+          observations?: string | null
+          quantite_autres?: number
+          role: string
+          sacs_mais?: number
+          sacs_soja?: number
+          suivi_id: string
+          visite?: boolean
+        }
+        Update: {
+          autres_produits?: string | null
+          id?: string
+          membre_id?: string | null
+          nom?: string
+          observations?: string | null
+          quantite_autres?: number
+          role?: string
+          sacs_mais?: number
+          sacs_soja?: number
+          suivi_id?: string
+          visite?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suivi_membres_membre_id_fkey"
+            columns: ["membre_id"]
+            isOneToOne: false
+            referencedRelation: "membres_groupement"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "suivi_membres_suivi_id_fkey"
+            columns: ["suivi_id"]
+            isOneToOne: false
+            referencedRelation: "dossiers_vue"
+            referencedColumns: ["suivi_id"]
+          },
+          {
+            foreignKeyName: "suivi_membres_suivi_id_fkey"
+            columns: ["suivi_id"]
+            isOneToOne: false
+            referencedRelation: "suivis_terrain"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suivis_terrain: {
         Row: {
           autres_produits: string | null
@@ -287,6 +352,7 @@ export type Database = {
           dossier_id: string
           effectue: boolean
           id: string
+          mode_suivi: string
           observations: string | null
           quantite_autres: number
           sacs_mais: number
@@ -301,6 +367,7 @@ export type Database = {
           dossier_id: string
           effectue?: boolean
           id?: string
+          mode_suivi?: string
           observations?: string | null
           quantite_autres?: number
           sacs_mais?: number
@@ -314,6 +381,7 @@ export type Database = {
           dossier_id?: string
           effectue?: boolean
           id?: string
+          mode_suivi?: string
           observations?: string | null
           quantite_autres?: number
           sacs_mais?: number
@@ -447,6 +515,16 @@ export type Database = {
       }
       can_manage_agence: { Args: { _agence_id: string }; Returns: boolean }
       can_manage_dossier: { Args: { _dossier_id: string }; Returns: boolean }
+      enregistrer_suivi_membres: {
+        Args: {
+          _date: string
+          _dossier_id: string
+          _effectue: boolean
+          _membres: Json
+          _observations: string
+        }
+        Returns: string
+      }
       has_any_role: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {

@@ -50,6 +50,13 @@
       "when": 1796448725205,
       "tag": "0006_groupement_members",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796449502956,
+      "tag": "0007_member_field_followups",
+      "breakpoints": true
     }
   ]
 }
