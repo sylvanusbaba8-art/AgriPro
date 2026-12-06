@@ -1,6 +1,6 @@
 # AgriRecouvrement Pro — roadmap
 
-- [ ] Volet 2 : suivi terrain par membre pré-enregistré, totaux automatiques, historique détaillé et conservation de la saisie globale sans membres ; tests et vérification connectée.
+- [x] Volet 2 : suivi terrain par membre pré-enregistré, totaux automatiques, historique détaillé et conservation de la saisie globale sans membres ; sauvegarde et relecture vérifiées avec un chargé de crédit temporaire, totaux compatibles avec le rapport, mobile 320/360 px et ordinateur ; 70 tests réussis, données d’essai supprimées.
 
 - [x] Gestion manuelle des membres sur la fiche groupement : coordonnées, rôle, part de crédit, équilibre et accès protégés ; import et remboursements inchangés ; création, persistance, modification, suppression et plafonds vérifiés avec un chargé de crédit temporaire, mobile 320/360 px et ordinateur ; 65 tests réussis, données d’essai supprimées.
 

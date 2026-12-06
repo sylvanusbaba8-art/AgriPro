@@ -42,3 +42,4 @@ use the editor.
 - Duplicate payment checks share src/lib/duplicates.ts (pure) and duplicate-check.ts (fresh DB read, window from the app_settings singleton) for individual and bulk entry; a hit requires two confirmations, it never blocks outright.
 - Follow-up reports use selectFollowups on useDossiers' scoped campaign list; screen and browser print share those rows and totals so access boundaries and inclusive visit dates stay identical.
 - Group members are separate dossier-owned rows accessed through the browser client and dossier-scoped RLS; parent-row locking triggers cap summed credit shares and guard dossier total reductions, without modifying reimbursement accounting or import columns.
+- Member field follow-ups use enregistrer_suivi_membres for atomic snapshots and parent stock totals; retain global entry for individuals and groups without members so existing histories and report totals stay compatible.

@@ -36,6 +36,9 @@ import { DossierFormDialog } from "./DossierFormDialog";
 import { RetardBadge, StatutBadge } from "./StatusBadge";
 import { StockSummary } from "./StockSummary";
 import { GroupMembers } from "./GroupMembers";
+import { GroupFollowup } from "./MemberFollowupForm";
+import type { Database } from "@/integrations/supabase/types";
+import { formatMemberQuantity } from "@/lib/member-followups";
 
 const AUTRES = ["Coton", "Karité", "Niébé", "Arachide", "Igname", "Manioc", "Riz", "Sorgho"];
 
@@ -56,6 +59,8 @@ interface Suivi {
   quantite_autres: number;
   observations: string | null;
   created_at: string;
+  mode_suivi: string;
+  suivi_membres: Database["public"]["Tables"]["suivi_membres"]["Row"][];
 }
 
 function useHistory(dossierId: string | undefined) {
@@ -66,7 +71,7 @@ function useHistory(dossierId: string | undefined) {
       if (!dossierId) throw new Error("Dossier requis");
       const [r, s] = await Promise.all([
         supabase.from("remboursements").select("id, montant, date_paiement, mode_saisie, reference_lot").eq("dossier_id", dossierId).order("date_paiement", { ascending: false }),
-        supabase.from("suivis_terrain").select("*").eq("dossier_id", dossierId).order("created_at", { ascending: false }),
+        supabase.from("suivis_terrain").select("*, suivi_membres(*)").eq("dossier_id", dossierId).order("created_at", { ascending: false }).order("id", { referencedTable: "suivi_membres", ascending: true }),
       ]);
       if (r.error) throw r.error;
       if (s.error) throw s.error;
@@ -334,9 +339,11 @@ export function DossierSheet({ d, onOpenChange }: { d: Dossier | null; onOpenCha
                   <PaymentForm d={d} onDone={refresh} />
                 </TabsContent>
                 <TabsContent value="suivi" className="pt-4">
-                  <SuiviForm d={d} last={history.data?.suivis[0]} onDone={refresh} />
+                  {dossierType(d) === "GROUPEMENT" ? <GroupFollowup key={d.id} dossierId={d.id} fallback={<SuiviForm key={d.id} d={d} last={history.data?.suivis[0]} onDone={refresh} />} onDone={refresh} /> : <SuiviForm key={d.id} d={d} last={history.data?.suivis[0]} onDone={refresh} />}
                 </TabsContent>
                 <TabsContent value="historique" className="space-y-5 pt-4">
+                  {history.isPending ? <p className="text-sm text-muted-foreground">Chargement de l’historique…</p> : null}
+                  {history.isError ? <div className="space-y-2"><p role="alert" className="text-sm text-destructive">Impossible de charger l’historique.</p><Button variant="outline" onClick={() => void history.refetch()}>Réessayer</Button></div> : null}
                   <section>
                     <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
                       <History className="size-4" /> Versements
@@ -395,6 +402,15 @@ export function DossierSheet({ d, onOpenChange }: { d: Dossier | null; onOpenCha
                               {s.autres_produits ? ` · ${s.autres_produits}${s.quantite_autres ? ` (${s.quantite_autres})` : ""}` : ""}
                             </div>
                             {s.observations ? <div className="whitespace-pre-wrap break-words text-xs [overflow-wrap:anywhere]">« {s.observations} »</div> : null}
+                             {s.mode_suivi === "MEMBRES" ? <details className="pt-2">
+                               <summary className="cursor-pointer text-xs font-semibold">Détail des membres ({s.suivi_membres.filter((m) => m.visite).length} visité(s) / {s.suivi_membres.length})</summary>
+                               <ul className="mt-2 divide-y border-t">{s.suivi_membres.map((m) => <li key={m.id} className="min-w-0 space-y-1 py-2 text-xs">
+                                 <p className="break-words font-semibold [overflow-wrap:anywhere]">{m.nom} · {m.role}</p>
+                                 <p className="text-muted-foreground">{m.visite ? "Visité" : "Non visité"}</p>
+                                 {m.visite ? <p className="break-words num">Maïs : {formatNumber(m.sacs_mais)} sacs · Soja : {formatNumber(m.sacs_soja)} sacs{m.autres_produits || m.quantite_autres ? ` · ${m.autres_produits || "Autres"} (${formatMemberQuantity(Number(m.quantite_autres))})` : ""}</p> : null}
+                                 {m.observations ? <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">« {m.observations} »</p> : null}
+                               </li>)}</ul>
+                             </details> : null}
                           </li>
                         ))}
                       </ul>
