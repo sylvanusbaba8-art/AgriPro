@@ -450,6 +450,49 @@ export type Database = {
         }
         Relationships: []
       }
+      ventilations_remboursements: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          membre_id: string
+          montant: number
+          remboursement_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          membre_id: string
+          montant: number
+          remboursement_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          membre_id?: string
+          montant?: number
+          remboursement_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ventilations_remboursements_membre_id_fkey"
+            columns: ["membre_id"]
+            isOneToOne: false
+            referencedRelation: "membres_groupement"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ventilations_remboursements_remboursement_id_fkey"
+            columns: ["remboursement_id"]
+            isOneToOne: false
+            referencedRelation: "remboursements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       dossiers_vue: {
@@ -536,6 +579,10 @@ export type Database = {
       is_super_admin: { Args: { _user_id: string }; Returns: boolean }
       user_agence: { Args: { _user_id: string }; Returns: string }
       user_full_name: { Args: { _user_id: string }; Returns: string }
+      ventiler_remboursement: {
+        Args: { _remboursement_id: string; _ventilations: Json }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role:

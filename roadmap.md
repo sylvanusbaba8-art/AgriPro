@@ -1,5 +1,7 @@
 # AgriRecouvrement Pro — roadmap
 
+- [ ] Volet 3 : ventilation manuelle des versements par membre, plafonds collectif et individuel, reste dû et historique par versement, sans modifier la comptabilité groupée ni les imports — réalisation et vérifications en cours.
+
 - [x] Volet 2 : suivi terrain par membre pré-enregistré, totaux automatiques, historique détaillé et conservation de la saisie globale sans membres ; sauvegarde et relecture vérifiées avec un chargé de crédit temporaire, totaux compatibles avec le rapport, mobile 320/360 px et ordinateur ; 70 tests réussis, données d’essai supprimées.
 
 - [x] Gestion manuelle des membres sur la fiche groupement : coordonnées, rôle, part de crédit, équilibre et accès protégés ; import et remboursements inchangés ; création, persistance, modification, suppression et plafonds vérifiés avec un chargé de crédit temporaire, mobile 320/360 px et ordinateur ; 65 tests réussis, données d’essai supprimées.

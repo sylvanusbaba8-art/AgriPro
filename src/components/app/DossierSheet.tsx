@@ -37,6 +37,7 @@ import { RetardBadge, StatutBadge } from "./StatusBadge";
 import { StockSummary } from "./StockSummary";
 import { GroupMembers } from "./GroupMembers";
 import { GroupFollowup } from "./MemberFollowupForm";
+import { PaymentAllocations } from "./PaymentAllocations";
 import type { Database } from "@/integrations/supabase/types";
 import { formatMemberQuantity } from "@/lib/member-followups";
 
@@ -259,6 +260,7 @@ export function DossierSheet({ d, onOpenChange }: { d: Dossier | null; onOpenCha
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ["dossiers"] });
     void qc.invalidateQueries({ queryKey: ["history", d?.id] });
+    void qc.invalidateQueries({ queryKey: ["payment-allocations", d?.id] });
   };
 
   async function deleteRemb(id: string) {
@@ -333,8 +335,10 @@ export function DossierSheet({ d, onOpenChange }: { d: Dossier | null; onOpenCha
                   <TabsTrigger value="suivi" className="min-w-0 whitespace-normal px-1 text-xs sm:px-3 sm:text-sm">Suivi terrain</TabsTrigger>
                   <TabsTrigger value="historique" className="min-w-0 whitespace-normal px-1 text-xs sm:px-3 sm:text-sm">Historique</TabsTrigger>
                   {dossierType(d) === "GROUPEMENT" ? <TabsTrigger value="membres" className="min-w-0 whitespace-normal px-1 text-xs sm:px-3 sm:text-sm">Membres</TabsTrigger> : null}
+                  {dossierType(d) === "GROUPEMENT" ? <TabsTrigger value="ventilation" className="min-w-0 whitespace-normal px-1 text-xs sm:px-3 sm:text-sm">Ventilation</TabsTrigger> : null}
                 </TabsList>
                 {dossierType(d) === "GROUPEMENT" ? <TabsContent value="membres" className="pt-4"><GroupMembers key={d.id} d={d} /></TabsContent> : null}
+                {dossierType(d) === "GROUPEMENT" ? <TabsContent value="ventilation" className="pt-4"><PaymentAllocations key={d.id} d={d} /></TabsContent> : null}
                 <TabsContent value="paiement" className="pt-4">
                   <PaymentForm d={d} onDone={refresh} />
                 </TabsContent>
@@ -369,7 +373,7 @@ export function DossierSheet({ d, onOpenChange }: { d: Dossier | null; onOpenCha
                                   <AlertDialogHeader>
                                     <AlertDialogTitle>Annuler ce versement ?</AlertDialogTitle>
                                     <AlertDialogDescription>
-                                      {formatFCFA(Number(r.montant))} sera retiré et le reste à payer recalculé.
+                                      {formatFCFA(Number(r.montant))} sera retiré et le reste à payer recalculé. Sa ventilation entre les membres sera également supprimée.
                                     </AlertDialogDescription>
                                   </AlertDialogHeader>
                                   <AlertDialogFooter>
